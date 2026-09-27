@@ -250,7 +250,7 @@ export function CourseStudyTools({ course, progress, update }: Props) {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card/25">
+    <section id="study-desk" className="scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card/25">
       <div className="border-b border-border/80 p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
