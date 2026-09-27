@@ -92,7 +92,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: content.title + " — " + found.course.title + " — StackShade",
     description: content.overview,
-    keywords: [found.course.title, found.module.title, content.title, "NLP", "natural language processing", "machine learning", "AI"],
+    keywords:
+      found.course.slug === "dsa-patterns"
+        ? [found.course.title, found.module.title, content.title, "DSA", "data structures", "algorithms", "coding interviews", "LeetCode"]
+        : [found.course.title, found.module.title, content.title, "NLP", "natural language processing", "machine learning", "AI"],
     authors: [{ name: "StackShade" }],
     alternates: { canonical: url },
     openGraph: {
