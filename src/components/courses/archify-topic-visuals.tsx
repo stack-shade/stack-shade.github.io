@@ -33,8 +33,9 @@ export function ArchifyTopicVisuals({
             <Image
               src={base + "/architecture.svg"}
               alt={content.title + " pattern architecture diagram"}
-              width={1120}
-              height={650}
+              width={1080}
+              height={620}
+              unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="h-auto w-full"
             />
@@ -53,8 +54,9 @@ export function ArchifyTopicVisuals({
             <Image
               src={base + "/dataflow.svg"}
               alt={content.title + " algorithm dataflow diagram"}
-              width={1120}
-              height={650}
+              width={1050}
+              height={700}
+              unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="h-auto w-full"
             />
