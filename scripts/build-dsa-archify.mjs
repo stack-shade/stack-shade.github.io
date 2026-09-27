@@ -249,7 +249,7 @@ function dataflowSpec(lesson) {
       output: "dataflow.html",
       animation: "trace",
       quality_profile: "showcase",
-      viewBox: [1200, 700],
+      viewBox: [1050, 700],
     },
     stages: [
       { label: "Signal" },
