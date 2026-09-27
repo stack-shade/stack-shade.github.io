@@ -103,11 +103,15 @@ export function buildGenericLessonContent(
       body:
         "Translate the mechanism into a physical system you already understand. Ask what plays the role of the input, the worker, the bottleneck and the observable result. A good analogy should preserve the causal relationship, not merely resemble the vocabulary.",
     },
-    neuroscience: {
-      title: "Learn this by reconstruction, not rereading",
-      body:
-        "The page separates explanation, visualization and retrieval so you have to reconstruct the mechanism. Research on learning supports spacing and retrieval practice as effective ways to strengthen later retention; use the question cards after the explanation rather than immediately rereading the same paragraph.",
-    },
+    ...(course.slug === "dsa-patterns"
+      ? {}
+      : {
+          neuroscience: {
+            title: "Learn this by reconstruction, not rereading",
+            body:
+              "The page separates explanation, visualization and retrieval so you have to reconstruct the mechanism. Research on learning supports spacing and retrieval practice as effective ways to strengthen later retention; use the question cards after the explanation rather than immediately rereading the same paragraph.",
+          },
+        }),
     deepDive: [
       {
         title: "What problem does this solve?",
