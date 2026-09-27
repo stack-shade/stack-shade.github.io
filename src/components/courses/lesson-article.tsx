@@ -87,6 +87,7 @@ export function LessonArticle({
             <a href="#mental-model">Mental model</a>
             <a href="#mechanism">Mechanism</a>
             <a href="#visual">Visual model</a>
+            <a href="#archify-visuals">Archify visuals</a>
             <a href="#step-by-step">Walk the system</a>
             <a href="#practice-canvas">Practice canvas</a>
             <a href="#artifact">Artifact</a>
