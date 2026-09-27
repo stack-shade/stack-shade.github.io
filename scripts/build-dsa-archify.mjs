@@ -149,6 +149,11 @@ const MODULE_HINTS = [
   ["mock", "Problem statement", "Interview reasoning", "Validated solution"],
 ];
 
+function compactTitle(value, max = 26) {
+  if (value.length <= max) return value;
+  return value.slice(0, max - 1).trimEnd() + "…";
+}
+
 function hintFor(moduleTitle) {
   const lower = moduleTitle.toLowerCase();
   const hit = MODULE_HINTS.find(([needle]) => lower.includes(needle));
@@ -173,15 +178,15 @@ function architectureSpec(lesson) {
         id: "signal",
         type: "external",
         label: "Problem signal",
-        sublabel: lesson.title,
+        sublabel: "DSA input",
         pos: [40, 276],
         size: [150, 72],
       },
       {
         id: "pattern",
         type: "backend",
-        label: "Pattern engine",
-        sublabel: hint.source,
+        label: compactTitle(lesson.title),
+        sublabel: "pattern / technique",
         pos: [280, 268],
         size: [180, 88],
       },
