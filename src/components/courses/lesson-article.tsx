@@ -4,6 +4,7 @@ import { ArrowRight, BrainCircuit, CheckCircle2, Lightbulb, Quote, Sparkles } fr
 import type { Course, CourseModule, Lesson } from "@/lib/courses-data";
 import type { CourseLessonContent } from "@/lib/course-lesson-content";
 import { Card, CardContent } from "@/components/ui/card";
+import { ArchifyTopicVisuals } from "@/components/courses/archify-topic-visuals";
 
 function ArticleDiagram({ title, flow }: { title: string; flow: CourseLessonContent["flow"] }) {
   const nodes = flow.slice(0, 4);
@@ -149,6 +150,8 @@ export function LessonArticle({
             </div>
             <ArticleDiagram title={lesson.title + " — causal map"} flow={content.flow} />
           </section>
+
+          <ArchifyTopicVisuals course={course} content={content} />
 
           <section id="practice-canvas" className="lesson-section">
             <div className="lesson-practice-bridge">
