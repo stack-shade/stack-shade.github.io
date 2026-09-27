@@ -338,11 +338,10 @@ function renderSvg(spec, type, slug, tempDir) {
   }
 
   const svg = html.slice(start, end + "</svg>".length);
-  if (!svg.includes("xmlns=")) {
-    throw new Error("Extracted Archify SVG is missing XML namespace data.");
-  }
-
-  return svg;
+  const standaloneSvg = svg.includes("xmlns=")
+    ? svg
+    : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  return standaloneSvg;
 }
 
 function writeLessonVisuals(lesson, tempDir) {
