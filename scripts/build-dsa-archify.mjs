@@ -292,9 +292,9 @@ function dataflowSpec(lesson) {
       },
     ],
     flows: [
-      { from: "input", to: "state", classification: "topic input" },
-      { from: "state", to: "decision", classification: "state transition" },
-      { from: "decision", to: "output", classification: "validated result" },
+      { from: "input", to: "state", label: "read", labelDy: 53, classification: "topic input" },
+      { from: "state", to: "decision", label: "update", labelDy: 53, classification: "state transition" },
+      { from: "decision", to: "output", label: "verify", labelDy: 53, classification: "validated result" },
     ],
     cards: [
       {
