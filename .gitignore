@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Build-time Archify assets
+.archify/
+public/diagrams/dsa-patterns/
