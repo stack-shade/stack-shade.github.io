@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Fragment } from "react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text"
 import {
   AlertTriangle,
   ArrowRight,
@@ -16,6 +28,8 @@ import {
 } from "lucide-react";
 import { ArticleShell } from "@/components/article-shell";
 import { buildArticleMetadata, getArticle } from "@/lib/articles";
+import { Code } from "@astryxdesign/core/Code";
+import { List, ListItem } from "@astryxdesign/core/List";
 
 const article = getArticle("http-status-codes-explained")!;
 
@@ -185,13 +199,29 @@ const faqs = [
   { q: "Should an API return 200 with an error object instead of a 4xx?", a: "Usually, no. When the HTTP request failed according to HTTP semantics, a matching 4xx or 5xx gives browsers, proxies, SDKs, monitoring systems, and developers a clearer signal." },
 ];
 
-function kindClasses(kind: StatusKind) {
-  if (kind === "success") return "border-emerald-500/20 bg-emerald-500/[0.035]";
-  if (kind === "redirect") return "border-sky-500/20 bg-sky-500/[0.035]";
-  if (kind === "client") return "border-amber-500/20 bg-amber-500/[0.035]";
-  if (kind === "server") return "border-rose-500/20 bg-rose-500/[0.035]";
-  if (kind === "legacy") return "border-border bg-muted/20";
-  return "border-violet-500/20 bg-violet-500/[0.035]";
+const kindBadge: Record<StatusKind, "purple" | "success" | "info" | "warning" | "error" | "neutral"> = {
+  info: "purple",
+  success: "success",
+  redirect: "info",
+  client: "warning",
+  server: "error",
+  legacy: "neutral",
+};
+
+function CodeCardGrid({ rows, minWidth = 200 }: { rows: string[][]; minWidth?: number }) {
+  return (
+    <Grid columns={{ minWidth, max: rows.length }} gap={3}>
+      {rows.map(([code, title, body]) => (
+        <Card key={code}>
+          <VStack gap={2}>
+            <Text type="code" weight="bold">{code}</Text>
+            <Text weight="semibold">{title}</Text>
+            <Text type="supporting" color="secondary">{body}</Text>
+          </VStack>
+        </Card>
+      ))}
+    </Grid>
+  );
 }
 
 export default function HTTPStatusCodesPage() {
@@ -216,428 +246,314 @@ export default function HTTPStatusCodesPage() {
         }}
       />
 
-      <p className="text-lg leading-8 text-foreground sm:text-xl">
+      <Text as="p" display="block">
         HTTP status codes are tiny numbers with enormous debugging value. A browser, reverse proxy, API gateway, service,
         CDN, cache, and observability system can all make different decisions based on the same three digits. The trick is
         not memorizing a wall of numbers; it is learning what each family says about the state of the exchange.
-      </p>
+      </Text>
 
-      <aside className="rounded-3xl border border-border bg-foreground p-6 text-background sm:p-8">
-        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] opacity-70">THE MENTAL MODEL</div>
-        <p className="mt-3 text-base leading-8 sm:text-lg">
-          Read the first digit first. <strong>1xx</strong> means the exchange is still progressing. <strong>2xx</strong> means
-          success. <strong>3xx</strong> changes where or how the client should continue. <strong>4xx</strong> points toward
-          the request or client context. <strong>5xx</strong> points toward the responding server or upstream chain.
-        </p>
-      </aside>
+      <Banner
+        status="info"
+        title="The mental model"
+        description={
+          <>
+            Read the first digit first. <Text weight="semibold">1xx</Text> means the exchange is still progressing. <Text weight="semibold">2xx</Text> means
+            success. <Text weight="semibold">3xx</Text> changes where or how the client should continue. <Text weight="semibold">4xx</Text> points toward
+            the request or client context. <Text weight="semibold">5xx</Text> points toward the responding server or upstream chain.
+          </>
+        }
+      />
 
-      <section id="at-a-glance" className="space-y-5">
-        <div>
-          <p className="lesson-kicker">AT A GLANCE</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Five families, five questions.</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            ["1xx", "Informational", "Is the exchange still progressing?", "border-violet-500/20 bg-violet-500/[0.035]"],
-            ["2xx", "Success", "Did the server complete the request?", "border-emerald-500/20 bg-emerald-500/[0.035]"],
-            ["3xx", "Redirect / cache", "Should the client continue differently?", "border-sky-500/20 bg-sky-500/[0.035]"],
-            ["4xx", "Client error", "What about the request or access context failed?", "border-amber-500/20 bg-amber-500/[0.035]"],
-            ["5xx", "Server error", "What broke in this server or upstream chain?", "border-rose-500/20 bg-rose-500/[0.035]"],
-          ].map(([code, title, question, cls]) => (
-            <a href={"#status-" + code} key={code} className={"rounded-2xl border p-4 transition hover:-translate-y-0.5 " + cls}>
-              <div className="font-mono text-2xl font-black">{code}</div>
-              <div className="mt-2 text-sm font-bold text-foreground">{title}</div>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{question}</p>
-            </a>
-          ))}
-        </div>
-      </section>
+      <Heading level={2} id="at-a-glance">Five families, five questions.</Heading>
+      <Grid columns={{ minWidth: 150, max: 5 }} gap={3}>
+        {([
+          ["1xx", "Informational", "Is the exchange still progressing?", "purple"],
+          ["2xx", "Success", "Did the server complete the request?", "success"],
+          ["3xx", "Redirect / cache", "Should the client continue differently?", "info"],
+          ["4xx", "Client error", "What about the request or access context failed?", "warning"],
+          ["5xx", "Server error", "What broke in this server or upstream chain?", "error"],
+        ] as const).map(([code, title, question, variant]) => (
+          <Card key={code}>
+            <VStack gap={2}>
+              <Link href={"#status-" + code}>
+                <Badge label={code} variant={variant} />
+              </Link>
+              <Text weight="semibold">{title}</Text>
+              <Text type="supporting" color="secondary">{question}</Text>
+            </VStack>
+          </Card>
+        ))}
+      </Grid>
 
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">REFERENCE MAP</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">The codes worth recognizing instantly</h2>
-          <p className="mt-2 text-sm leading-7 text-muted-foreground">
-            These are the everyday signals that matter most during API design, browser debugging, cache analysis, authentication
-            failures, rate limiting, and incident response.
-          </p>
-        </div>
-        <div className="overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="border-b border-border px-4 py-3 font-semibold">Code</th>
-                <th className="border-b border-border px-4 py-3 font-semibold">Interpretation</th>
-                <th className="border-b border-border px-4 py-3 font-semibold">Common context</th>
+      <Heading level={2}>The codes worth recognizing instantly</Heading>
+      <Text as="p" display="block">
+        These are the everyday signals that matter most during API design, browser debugging, cache analysis, authentication
+        failures, rate limiting, and incident response.
+      </Text>
+      <ScrollableArea axis="inline" label="Common HTTP status codes">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Interpretation</th>
+              <th>Common context</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparisonRows.map(([code, interpretation, context]) => (
+              <tr key={code}>
+                <td><Code>{code}</Code></td>
+                <td>{interpretation}</td>
+                <td>{context}</td>
               </tr>
-            </thead>
-            <tbody>
-              {comparisonRows.map(([code, interpretation, context]) => (
-                <tr key={code} className="border-b border-border/70 last:border-b-0">
-                  <td className="px-4 py-3 font-mono font-bold text-foreground">{code}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{interpretation}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{context}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="space-y-6">
-        <div>
-          <p className="lesson-kicker">FULL REFERENCE</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
-            Every status shown in the current MDN reference
-          </h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            MDN currently groups response codes into five families and points to RFC 9110 for the standards-based HTTP semantics.
-            The reference page also exposes several deprecated, unused, or obsolete values. They stay in this article because
-            they matter when reading old systems and traffic captures. The current IANA registry separately identifies 306 and
-            418 as unused and 510 as obsoleted.
-          </p>
-          <p className="mt-3 text-xs leading-6 text-muted-foreground">
-            Reference snapshot checked September 24, 2026. MDN page last modified September 17, 2026.
-          </p>
-        </div>
-
-        {groups.map((group) => {
-          const Icon = group.icon;
-          return (
-            <section key={group.range} id={"status-" + group.range} className="scroll-mt-24 space-y-4">
-              <div className="border-b border-border pb-3">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-muted/30">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{group.range}</p>
-                    <h3 className="mt-1 text-xl font-black tracking-tight text-foreground sm:text-2xl">{group.title}</h3>
-                  </div>
-                </div>
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">{group.intro}</p>
-              </div>
-
-              <div className="space-y-3">
-                {group.entries.map((entry) => (
-                  <article id={"status-" + entry.code} key={entry.code} className={"scroll-mt-24 rounded-2xl border p-5 sm:p-6 " + kindClasses(entry.kind)}>
-                    <div className="flex flex-col gap-4 md:flex-row md:items-start">
-                      <div className="shrink-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex min-w-[4.7rem] justify-center rounded-lg border border-border bg-background px-3 py-1.5 font-mono text-sm font-black text-foreground">
-                            {entry.code}
-                          </span>
-                          {entry.kind === "legacy" && (
-                            <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-                              legacy / special
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-lg font-black tracking-tight text-foreground">{entry.name}</h4>
-                        <p className="mt-2 text-sm leading-7 text-muted-foreground">{entry.summary}</p>
-                        <div className="mt-4 rounded-xl border border-border/70 bg-background/55 p-4">
-                          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">WHEN YOU SEE IT</p>
-                          <p className="mt-1.5 text-sm leading-6 text-foreground/85">{entry.practical}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">THE DIFFERENCES THAT CAUSE BUGS</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">401 vs 403 vs 404</h2>
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            ["401", "You have not authenticated successfully.", "Think credentials, session, or authentication challenge."],
-            ["403", "The server will not let this request access the resource.", "Think authorization, permissions, or deliberate resource hiding."],
-            ["404", "The resource cannot be found.", "Think missing route, missing record, or deliberate information hiding."],
-          ].map(([code, title, body]) => (
-            <div key={code} className="rounded-2xl border border-border bg-card/20 p-5">
-              <div className="font-mono text-2xl font-black">{code}</div>
-              <p className="mt-3 text-sm font-bold text-foreground">{title}</p>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">REDIRECTS</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">301 vs 302 vs 303 vs 307 vs 308</h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Redirect bugs happen when a developer thinks “redirect” is one thing. The useful dimensions are permanence and
-            method preservation.
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            ["301", "Permanent", "Method behavior can inherit historical client conventions."],
-            ["302", "Temporary", "Use when the destination is temporary; method handling is less explicit."],
-            ["303", "See other", "The follow-up request is GET."],
-            ["307", "Temporary", "Explicitly preserve the original method."],
-            ["308", "Permanent", "Explicitly preserve the original method."],
-          ].map(([code, axis, detail]) => (
-            <div key={code} className="rounded-2xl border border-border bg-card/20 p-4">
-              <div className="font-mono text-xl font-black">{code}</div>
-              <div className="mt-2 text-xs font-bold text-foreground">{axis}</div>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">CONCURRENCY</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">412 vs 428 vs 409</h2>
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            ["409", "The current server state conflicts with the requested action.", "Useful for application-level state conflicts."],
-            ["412", "A supplied conditional precondition is now false.", "Think If-Match and optimistic concurrency."],
-            ["428", "The server requires conditional requests.", "Think policy: updates must carry a precondition."],
-          ].map(([code, title, body]) => (
-            <div key={code} className="rounded-2xl border border-border bg-card/20 p-5">
-              <div className="font-mono text-2xl font-black">{code}</div>
-              <p className="mt-3 text-sm font-bold text-foreground">{title}</p>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">PRODUCTION DEBUGGING</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Read status codes by layer</h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {[
-            [Network, "Browser or API client", "Check the final URL, request method, request headers, content type, credentials, body size, and whether the client followed a redirect."],
-            [LockKeyhole, "Authentication and authorization", "Separate 401 from 403. Confirm token freshness, session scope, ownership rules, proxy authentication, and any deliberate information-hiding behavior."],
-            [Database, "Application and data layer", "For 409, 412, 422, and 500, inspect state transitions, validation, optimistic concurrency, database constraints, and uncaught exceptions."],
-            [Gauge, "Rate limits and infrastructure", "For 413, 429, 431, 502, 503, and 504, identify which hop enforced the limit or failed: CDN, WAF, proxy, gateway, app, or upstream."],
-            [ServerCog, "Proxy and upstream chain", "A 502 or 504 often says more about the relationship between layers than about the application. Trace the request through every intermediary."],
-            [AlertTriangle, "Legacy protocol signals", "102, 305, 306, 418, and 510 can appear in historical traces. Mark them as special cases instead of inventing business meaning for them."],
-          ].map(([Icon, title, body]) => {
-            const Component = Icon as typeof Network;
-            return (
-              <div key={String(title)} className="rounded-2xl border border-border bg-card/20 p-5">
-                <Component className="h-5 w-5" />
-                <h3 className="mt-4 text-sm font-black text-foreground">{String(title)}</h3>
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">{String(body)}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">API DESIGN</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Do not collapse every outcome into 200</h2>
-        </div>
-        <div className="rounded-2xl border border-border bg-card/30 p-5 sm:p-6">
-          <p className="text-sm leading-7 text-muted-foreground">
-            HTTP is part of your API&apos;s vocabulary. Returning 200 with an application-specific error forces every client to
-            decode a second protocol before it can use ordinary HTTP behavior. A more expressive response gives proxies, SDKs,
-            monitoring tools, and humans a clearer signal.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-border bg-background/50 p-4">
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">LESS EXPRESSIVE</p>
-              <pre className="mt-2 overflow-x-auto text-xs leading-6"><code>{'HTTP/1.1 200 OK\\n{"ok":false,"error":"rate_limited"}'}</code></pre>
-            </div>
-            <div className="rounded-xl border border-border bg-background/50 p-4">
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">HTTP CARRIES PART OF THE MEANING</p>
-              <pre className="mt-2 overflow-x-auto text-xs leading-6"><code>{'HTTP/1.1 429 Too Many Requests\\nRetry-After: 30'}</code></pre>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">CLIENT RETRIES</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Retrying the wrong status can make an outage worse</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            ["429", "Back off according to rate-limit policy.", "Immediate hot-loop retries increase pressure."],
-            ["503", "Treat the service as potentially temporary.", "Backoff, load shedding, and Retry-After can cooperate."],
-            ["504", "Investigate upstream slowness first.", "Blind retries can multiply work in the dependency chain."],
-          ].map(([code, title, body]) => (
-            <div key={code} className="rounded-2xl border border-border bg-card/20 p-5">
-              <div className="font-mono text-xl font-black">{code}</div>
-              <p className="mt-3 text-sm font-bold text-foreground">{title}</p>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">CACHE SEMANTICS</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">304 is not an error</h2>
-        </div>
-        <p>
-          One of the easiest status-code mistakes is mentally grouping every 3xx with “redirect.” A <strong>304 Not Modified</strong>
-          response is primarily about cache validation: the client already has a representation and can reuse it instead of
-          downloading it again. That makes 304 a performance and correctness signal, not a failure.
-        </p>
-        <div className="rounded-2xl border border-border bg-card/20 p-5">
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold sm:text-sm">
-            {["Cached copy", "Conditional request", "304", "Reuse cached representation"].map((step, index) => (
-              <span key={step} className="flex items-center gap-3">
-                <span className="rounded-xl border border-border bg-background px-3 py-2">{step}</span>
-                {index < 3 && <ArrowRight className="h-4 w-4 text-muted-foreground" />}
-              </span>
             ))}
-          </div>
-        </div>
-      </section>
+          </tbody>
+        </table>
+      </ScrollableArea>
 
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">SECURITY</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Status codes are part of your security surface</h2>
-        </div>
-        <p>
-          A status code can reveal more than you intended. A careful application may return 404 for a resource that exists but
-          should not be disclosed to an untrusted requester. A 401 can indicate missing authentication; a 403 can indicate that
-          authentication succeeded but authorization failed. Neither pattern is universally correct, so the strategy belongs in
-          the threat model rather than in a copy-pasted controller convention.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card/20 p-5">
-            <KeyRound className="h-5 w-5" />
-            <h3 className="mt-3 text-sm font-black">Authentication</h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Use 401 when the client needs a valid authentication context for the requested resource.</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card/20 p-5">
-            <ShieldAlert className="h-5 w-5" />
-            <h3 className="mt-3 text-sm font-black">Authorization and disclosure</h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Use 403 when refusal is the right signal, or deliberately choose 404 when exposing existence would itself be sensitive.</p>
-          </div>
-        </div>
-      </section>
+      <Heading level={2}>Every status shown in the current MDN reference</Heading>
+      <Text as="p" display="block">
+        MDN currently groups response codes into five families and points to RFC 9110 for the standards-based HTTP semantics.
+        The reference page also exposes several deprecated, unused, or obsolete values. They stay in this article because
+        they matter when reading old systems and traffic captures. The current IANA registry separately identifies 306 and
+        418 as unused and 510 as obsoleted.
+      </Text>
+      <Text type="supporting" color="secondary" display="block">
+        Reference snapshot checked September 24, 2026. MDN page last modified September 17, 2026.
+      </Text>
 
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">FAST DEBUGGING CHECKLIST</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">When you see a status code in production</h2>
-        </div>
-        <ol className="grid gap-3 sm:grid-cols-2">
-          {[
-            "Identify the hop that generated the response: browser, CDN, proxy, gateway, application, or upstream.",
-            "Record the request method, final URL, response headers, and a request correlation ID if available.",
-            "Classify the status by family before reading the body.",
-            "For 3xx, inspect Location and cache-validation headers.",
-            "For 4xx, inspect authentication, authorization, request syntax, content type, payload size, and domain validation.",
-            "For 5xx, trace upstream calls, timeouts, recent deploys, resource pressure, and gateway logs.",
-            "For 429 and 503, check Retry-After and the service's backoff or load-shedding behavior.",
-            "Compare client-visible behavior with server and proxy logs; the first 5xx you see may be an intermediary translating a deeper failure.",
-          ].map((item, index) => (
-            <li key={item} className="rounded-2xl border border-border bg-card/20 p-4 text-sm leading-6 text-muted-foreground">
-              <span className="mr-3 inline-grid h-6 w-6 place-items-center rounded-full border border-border font-mono text-[10px] font-bold text-foreground">{index + 1}</span>
-              {item}
-            </li>
+      {groups.map((group) => {
+        return (
+          <Fragment key={group.range}>
+            <Heading level={3} id={"status-" + group.range}>
+              {group.range} · {group.title}
+            </Heading>
+            <Text as="p" display="block">{group.intro}</Text>
+            <VStack gap={3}>
+              {group.entries.map((entry) => (
+                <Card key={entry.code}>
+                  <VStack gap={2}>
+                    <HStack gap={2} align="center" wrap="wrap">
+                      <Badge label={String(entry.code)} variant={kindBadge[entry.kind]} />
+                      <Heading level={4} id={"status-" + entry.code}>{entry.name}</Heading>
+                      {entry.kind === "legacy" && <Badge label="Legacy / special" />}
+                    </HStack>
+                    <Text color="secondary" display="block">{entry.summary}</Text>
+                    <Card variant="muted" padding={3}>
+                      <VStack gap={1}>
+                        <Text type="label" color="secondary">When you see it</Text>
+                        <Text type="supporting" display="block">{entry.practical}</Text>
+                      </VStack>
+                    </Card>
+                  </VStack>
+                </Card>
+              ))}
+            </VStack>
+          </Fragment>
+        );
+      })}
+
+      <Heading level={2}>401 vs 403 vs 404</Heading>
+      <CodeCardGrid
+        rows={[
+          ["401", "You have not authenticated successfully.", "Think credentials, session, or authentication challenge."],
+          ["403", "The server will not let this request access the resource.", "Think authorization, permissions, or deliberate resource hiding."],
+          ["404", "The resource cannot be found.", "Think missing route, missing record, or deliberate information hiding."],
+        ]}
+      />
+
+      <Heading level={2}>301 vs 302 vs 303 vs 307 vs 308</Heading>
+      <Text as="p" display="block">
+        Redirect bugs happen when a developer thinks “redirect” is one thing. The useful dimensions are permanence and
+        method preservation.
+      </Text>
+      <CodeCardGrid
+        minWidth={150}
+        rows={[
+          ["301", "Permanent", "Method behavior can inherit historical client conventions."],
+          ["302", "Temporary", "Use when the destination is temporary; method handling is less explicit."],
+          ["303", "See other", "The follow-up request is GET."],
+          ["307", "Temporary", "Explicitly preserve the original method."],
+          ["308", "Permanent", "Explicitly preserve the original method."],
+        ]}
+      />
+
+      <Heading level={2}>412 vs 428 vs 409</Heading>
+      <CodeCardGrid
+        rows={[
+          ["409", "The current server state conflicts with the requested action.", "Useful for application-level state conflicts."],
+          ["412", "A supplied conditional precondition is now false.", "Think If-Match and optimistic concurrency."],
+          ["428", "The server requires conditional requests.", "Think policy: updates must carry a precondition."],
+        ]}
+      />
+
+      <Heading level={2}>Read status codes by layer</Heading>
+      <Grid columns={{ minWidth: 240, max: 2 }} gap={3}>
+        {([
+          [Network, "Browser or API client", "Check the final URL, request method, request headers, content type, credentials, body size, and whether the client followed a redirect."],
+          [LockKeyhole, "Authentication and authorization", "Separate 401 from 403. Confirm token freshness, session scope, ownership rules, proxy authentication, and any deliberate information-hiding behavior."],
+          [Database, "Application and data layer", "For 409, 412, 422, and 500, inspect state transitions, validation, optimistic concurrency, database constraints, and uncaught exceptions."],
+          [Gauge, "Rate limits and infrastructure", "For 413, 429, 431, 502, 503, and 504, identify which hop enforced the limit or failed: CDN, WAF, proxy, gateway, app, or upstream."],
+          [ServerCog, "Proxy and upstream chain", "A 502 or 504 often says more about the relationship between layers than about the application. Trace the request through every intermediary."],
+          [AlertTriangle, "Legacy protocol signals", "102, 305, 306, 418, and 510 can appear in historical traces. Mark them as special cases instead of inventing business meaning for them."],
+        ] as const).map(([Icon, title, body]) => (
+          <Card key={title}>
+            <VStack gap={2}>
+              <Icon aria-hidden className="size-5" />
+              <Heading level={3}>{title}</Heading>
+              <Text type="supporting" color="secondary">{body}</Text>
+            </VStack>
+          </Card>
+        ))}
+      </Grid>
+
+      <Heading level={2}>Do not collapse every outcome into 200</Heading>
+      <Text as="p" display="block">
+        HTTP is part of your API&apos;s vocabulary. Returning 200 with an application-specific error forces every client to
+        decode a second protocol before it can use ordinary HTTP behavior. A more expressive response gives proxies, SDKs,
+        monitoring tools, and humans a clearer signal.
+      </Text>
+      <Grid columns={{ minWidth: 240, max: 2 }} gap={3}>
+        <CodeBlock
+          title="Less expressive"
+          language="http"
+          width="100%"
+          code={'HTTP/1.1 200 OK\n{"ok":false,"error":"rate_limited"}'}
+        />
+        <CodeBlock
+          title="HTTP carries part of the meaning"
+          language="http"
+          width="100%"
+          code={"HTTP/1.1 429 Too Many Requests\nRetry-After: 30"}
+        />
+      </Grid>
+
+      <Heading level={2}>Retrying the wrong status can make an outage worse</Heading>
+      <CodeCardGrid
+        rows={[
+          ["429", "Back off according to rate-limit policy.", "Immediate hot-loop retries increase pressure."],
+          ["503", "Treat the service as potentially temporary.", "Backoff, load shedding, and Retry-After can cooperate."],
+          ["504", "Investigate upstream slowness first.", "Blind retries can multiply work in the dependency chain."],
+        ]}
+      />
+
+      <Heading level={2}>304 is not an error</Heading>
+      <Text as="p" display="block">
+        One of the easiest status-code mistakes is mentally grouping every 3xx with “redirect.” A <Text weight="semibold">304 Not Modified</Text>{" "}
+        response is primarily about cache validation: the client already has a representation and can reuse it instead of
+        downloading it again. That makes 304 a performance and correctness signal, not a failure.
+      </Text>
+      <Card variant="muted">
+        <HStack gap={2} wrap="wrap" align="center" justify="center">
+          {["Cached copy", "Conditional request", "304", "Reuse cached representation"].map((step, index) => (
+            <HStack key={step} gap={2} align="center">
+              <Badge label={step} />
+              {index < 3 && <ArrowRight aria-hidden className="size-4 text-muted-foreground" />}
+            </HStack>
           ))}
-        </ol>
-      </section>
+        </HStack>
+      </Card>
 
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">SOURCES & ATTRIBUTION</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Primary references</h2>
-        </div>
-        <div className="rounded-2xl border border-border bg-card/20 p-5">
-          <p className="text-sm leading-7 text-muted-foreground">
-            This StackShade article is an original rewrite and expansion built from the current MDN HTTP status-code reference
-            and the standards registry. MDN documentation prose is generally available under CC BY-SA 2.5 or later, and MDN&apos;s
-            attribution guidance asks reusers to credit Mozilla Contributors, link to the source, and describe modifications.
-            This page therefore links the source documents instead of reproducing the MDN page wholesale; the wording, examples,
-            structure, visual treatment, and debugging heuristics here are newly authored for StackShade.
-          </p>
-          <p className="mt-4 text-xs leading-6 text-muted-foreground">
-            Because this page is a derivative educational work based on MDN material, this article is offered under
-            <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener noreferrer" className="mx-1 underline underline-offset-4 hover:text-foreground">CC BY-SA 2.5 or later</a>
-            with attribution and a description of the changes made here: the content has been substantially rewritten,
-            expanded with implementation guidance, reorganized for study, and illustrated with original StackShade visuals.
-          </p>
-          <div className="mt-5 grid gap-3">
-            <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border bg-background p-4 hover:border-foreground/40">
-              <span className="text-sm font-bold text-foreground">MDN — HTTP response status codes</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">Current reference and explanations for the five status-code families.</span>
-            </a>
-            <a href="https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border bg-background p-4 hover:border-foreground/40">
-              <span className="text-sm font-bold text-foreground">IANA — HTTP Status Code Registry</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">Registry assignments and the special status of unused, deprecated, and obsoleted values.</span>
-            </a>
-            <a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border bg-background p-4 hover:border-foreground/40">
-              <span className="text-sm font-bold text-foreground">RFC 9110 — HTTP Semantics</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">The core HTTP semantics specification referenced by the registry and MDN.</span>
-            </a>
-            <a href="https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border bg-background p-4 hover:border-foreground/40">
-              <span className="text-sm font-bold text-foreground">MDN — Attribution & copyright licensing</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">Reuse and attribution guidance for MDN content.</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <Heading level={2}>Status codes are part of your security surface</Heading>
+      <Text as="p" display="block">
+        A status code can reveal more than you intended. A careful application may return 404 for a resource that exists but
+        should not be disclosed to an untrusted requester. A 401 can indicate missing authentication; a 403 can indicate that
+        authentication succeeded but authorization failed. Neither pattern is universally correct, so the strategy belongs in
+        the threat model rather than in a copy-pasted controller convention.
+      </Text>
+      <Grid columns={{ minWidth: 240, max: 2 }} gap={3}>
+        <Card>
+          <VStack gap={2}>
+            <KeyRound aria-hidden className="size-5" />
+            <Heading level={3}>Authentication</Heading>
+            <Text type="supporting" color="secondary">Use 401 when the client needs a valid authentication context for the requested resource.</Text>
+          </VStack>
+        </Card>
+        <Card>
+          <VStack gap={2}>
+            <ShieldAlert aria-hidden className="size-5" />
+            <Heading level={3}>Authorization and disclosure</Heading>
+            <Text type="supporting" color="secondary">Use 403 when refusal is the right signal, or deliberately choose 404 when exposing existence would itself be sensitive.</Text>
+          </VStack>
+        </Card>
+      </Grid>
 
-      <section className="space-y-5">
-        <div>
-          <p className="lesson-kicker">FAQ</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Questions developers ask most</h2>
-        </div>
-        <div className="space-y-3">
-          {faqs.map((faq) => (
-            <details key={faq.q} className="rounded-2xl border border-border bg-card/20 px-5 py-4 open:bg-card/40">
-              <summary className="cursor-pointer list-none text-sm font-bold text-foreground">{faq.q}</summary>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{faq.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Heading level={2}>When you see a status code in production</Heading>
+      <List listStyle="decimal">
+        {[
+          "Identify the hop that generated the response: browser, CDN, proxy, gateway, application, or upstream.",
+          "Record the request method, final URL, response headers, and a request correlation ID if available.",
+          "Classify the status by family before reading the body.",
+          "For 3xx, inspect Location and cache-validation headers.",
+          "For 4xx, inspect authentication, authorization, request syntax, content type, payload size, and domain validation.",
+          "For 5xx, trace upstream calls, timeouts, recent deploys, resource pressure, and gateway logs.",
+          "For 429 and 503, check Retry-After and the service's backoff or load-shedding behavior.",
+          "Compare client-visible behavior with server and proxy logs; the first 5xx you see may be an intermediary translating a deeper failure.",
+        ].map((item) => (
+          <ListItem key={item} label={item} />
+        ))}
+      </List>
 
-      <section className="rounded-3xl border border-border bg-foreground p-6 text-background sm:p-8">
-        <div className="flex items-start gap-4">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-background/10">
-            <Network className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] opacity-70">NEXT STEP</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight">Go from response codes to the whole HTTP journey.</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-background/70">
-              The next useful mental model is how the browser gets from a URL through DNS, transport, TLS, HTTP, the edge,
-              the application, and finally pixels.
-            </p>
-            <Link href="/blog/what-happens-when-you-type-url" className="mt-5 inline-flex items-center gap-2 rounded-full bg-background px-4 py-2.5 text-xs font-bold text-foreground">
-              Read the URL journey <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <Heading level={2}>Primary references</Heading>
+      <Text as="p" display="block">
+        This StackShade article is an original rewrite and expansion built from the current MDN HTTP status-code reference
+        and the standards registry. MDN documentation prose is generally available under CC BY-SA 2.5 or later, and MDN&apos;s
+        attribution guidance asks reusers to credit Mozilla Contributors, link to the source, and describe modifications.
+        This page therefore links the source documents instead of reproducing the MDN page wholesale; the wording, examples,
+        structure, visual treatment, and debugging heuristics here are newly authored for StackShade.
+      </Text>
+      <Text as="p" display="block">
+        Because this page is a derivative educational work based on MDN material, this article is offered under{" "}
+        <Link isExternalLink href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5 or later</Link>{" "}
+        with attribution and a description of the changes made here: the content has been substantially rewritten,
+        expanded with implementation guidance, reorganized for study, and illustrated with original StackShade visuals.
+      </Text>
+      <List listStyle="disc">
+        <ListItem label={<>
+          <Link isExternalLink href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" target="_blank" rel="noopener noreferrer">MDN — HTTP response status codes</Link>
+          : current reference and explanations for the five status-code families.
+        </>} />
+        <ListItem label={<>
+          <Link isExternalLink href="https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml" target="_blank" rel="noopener noreferrer">IANA — HTTP Status Code Registry</Link>
+          : registry assignments and the special status of unused, deprecated, and obsoleted values.
+        </>} />
+        <ListItem label={<>
+          <Link isExternalLink href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener noreferrer">RFC 9110 — HTTP Semantics</Link>
+          : the core HTTP semantics specification referenced by the registry and MDN.
+        </>} />
+        <ListItem label={<>
+          <Link isExternalLink href="https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license" target="_blank" rel="noopener noreferrer">MDN — Attribution &amp; copyright licensing</Link>
+          : reuse and attribution guidance for MDN content.
+        </>} />
+      </List>
 
-      <p className="text-xs leading-6 text-muted-foreground">
+      <Heading level={2}>Questions developers ask most</Heading>
+      <CollapsibleGroup type="multiple" hasDividers>
+        {faqs.map((faq) => (
+          <Collapsible key={faq.q} value={faq.q} trigger={<Text weight="semibold">{faq.q}</Text>}>
+            <Text color="secondary" display="block">{faq.a}</Text>
+          </Collapsible>
+        ))}
+      </CollapsibleGroup>
+
+      <Card variant="muted" padding={6}>
+        <VStack gap={3} align="start">
+          <Badge label="Next step" variant="info" />
+          <Heading level={2}>Go from response codes to the whole HTTP journey.</Heading>
+          <Text color="secondary" display="block">
+            The next useful mental model is how the browser gets from a URL through DNS, transport, TLS, HTTP, the edge,
+            the application, and finally pixels.
+          </Text>
+          <Button href="/blog/what-happens-when-you-type-url" label="Read the URL journey" variant="primary" />
+        </VStack>
+      </Card>
+
+      <Text type="supporting" color="secondary" display="block">
         Coverage note: this article expands every status code shown in MDN&apos;s current status-code hierarchy, including legacy
         entries 102, 305, 306, 418, and 510. The MDN hierarchy currently enumerates 60 non-legacy entries; the extra entries
         are retained because they are visible on the reference page and/or important when interpreting historical traffic.
         Total entries covered here: {activeEntries.length} non-legacy entries plus {legacyEntries.length} legacy or special entries.
-      </p>
+      </Text>
     </ArticleShell>
   );
 }

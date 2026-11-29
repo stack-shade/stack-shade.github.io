@@ -8,14 +8,26 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Check,
-  Copy,
   Globe,
   Layers,
   Play,
   RefreshCw,
   Zap,
 } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Code } from "@astryxdesign/core/Code";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { SelectableCard } from "@astryxdesign/core/SelectableCard";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 type JourneyStage = {
   id: string;
@@ -110,32 +122,6 @@ const STAGES: JourneyStage[] = [
     tool: "Performance panel",
   },
 ];
-
-function CopyButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1200);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
-      aria-label={copied ? "Copied" : "Copy command"}
-    >
-      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-      {copied ? "Copied" : "Copy"}
-    </button>
-  );
-}
 
 function StageSvg({ stage }: { stage: string }) {
   if (stage === "parse") {
@@ -367,29 +353,6 @@ function StageSvg({ stage }: { stage: string }) {
   );
 }
 
-function ProtocolCard({
-  active,
-  title,
-  eyebrow,
-  detail,
-  transport,
-}: {
-  active: boolean;
-  title: string;
-  eyebrow: string;
-  detail: string;
-  transport: string;
-}) {
-  return (
-    <div className={"rounded-2xl border p-4 transition " + (active ? "border-foreground bg-foreground/[0.045]" : "border-border bg-card/20")}>
-      <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">{eyebrow}</div>
-      <div className="mt-2 text-sm font-bold text-foreground">{title}</div>
-      <p className="mt-2 text-xs leading-5 text-muted-foreground">{detail}</p>
-      <div className="mt-3 rounded-lg border border-border bg-background/30 px-2.5 py-2 font-mono text-[9px] text-muted-foreground">{transport}</div>
-    </div>
-  );
-}
-
 export function ProtocolComparison() {
   const [active, setActive] = useState(0);
   const protocols = [
@@ -414,43 +377,41 @@ export function ProtocolComparison() {
   ];
 
   return (
-    <section className="not-prose my-10 rounded-3xl border border-border bg-card/10 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4" />
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Protocol microscope</span>
-          </div>
-          <h3 className="mt-2 text-xl font-black tracking-tight text-foreground">Same intent. Different transport machinery.</h3>
-          <p className="mt-2 max-w-2xl text-xs leading-6 text-muted-foreground">
-            Tap a version to see what changes beneath the HTTP semantics.
-          </p>
-        </div>
-        <div className="rounded-xl border border-border bg-background/30 px-3 py-2 font-mono text-[9px] text-muted-foreground">
-          {protocols[active].transport}
-        </div>
-      </div>
+    <Card padding={5} className="not-prose my-10">
+      <VStack gap={5}>
+        <HStack gap={4} wrap="wrap" hAlign="between" vAlign="start">
+          <VStack gap={2}>
+            <HStack gap={2} vAlign="center">
+              <Icon icon={Layers} size="sm" />
+              <Text type="label" weight="semibold" color="secondary">Protocol microscope</Text>
+            </HStack>
+            <Heading level={3}>Same intent. Different transport machinery.</Heading>
+            <Text type="supporting" color="secondary">Tap a version to see what changes beneath the HTTP semantics.</Text>
+          </VStack>
+          <Token label={protocols[active].transport} />
+        </HStack>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
-        {protocols.map((protocol, index) => (
-          <button
-            key={protocol.title}
-            type="button"
-            onClick={() => setActive(index)}
-            className="text-left"
-            aria-pressed={active === index}
-          >
-            <ProtocolCard
-              active={active === index}
-              title={protocol.title}
-              eyebrow={protocol.eyebrow}
-              detail={protocol.detail}
-              transport={protocol.transport}
-            />
-          </button>
-        ))}
-      </div>
-    </section>
+        <Grid columns={{ minWidth: 200 }} gap={3}>
+          {protocols.map((protocol, index) => (
+            <SelectableCard
+              key={protocol.title}
+              label={protocol.title}
+              isSelected={active === index}
+              onChange={() => setActive(index)}
+            >
+              <VStack gap={2}>
+                <Text type="label" weight="semibold" color="secondary">{protocol.eyebrow}</Text>
+                <Text size="sm" weight="bold">{protocol.title}</Text>
+                <Text type="supporting" color="secondary">{protocol.detail}</Text>
+                <Card padding={2} variant="muted">
+                  <Text type="code" size="2xs" color="secondary">{protocol.transport}</Text>
+                </Card>
+              </VStack>
+            </SelectableCard>
+          ))}
+        </Grid>
+      </VStack>
+    </Card>
   );
 }
 
@@ -463,46 +424,40 @@ export function DebugPlaybook() {
   ];
 
   return (
-    <section className="not-prose my-10 rounded-3xl border border-border bg-card/10 p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <Zap className="mt-0.5 h-4 w-4 shrink-0" />
-        <div>
-          <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Hands-on debug lab</div>
-          <h3 className="mt-2 text-xl font-black tracking-tight text-foreground">Stop guessing. Observe the layer.</h3>
-          <p className="mt-2 max-w-2xl text-xs leading-6 text-muted-foreground">
-            Run these locally, then compare what each tool can actually prove. No single
-            command sees the entire journey.
-          </p>
-        </div>
-      </div>
+    <Card padding={5} className="not-prose my-10">
+      <VStack gap={5}>
+        <HStack gap={3} vAlign="start">
+          <Icon icon={Zap} size="sm" />
+          <VStack gap={2}>
+            <Text type="label" weight="semibold" color="secondary">Hands-on debug lab</Text>
+            <Heading level={3}>Stop guessing. Observe the layer.</Heading>
+            <Text type="supporting" color="secondary">
+              Run these locally, then compare what each tool can actually prove. No single
+              command sees the entire journey.
+            </Text>
+          </VStack>
+        </HStack>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {commands.map(([layer, command, detail]) => (
-          <div key={layer} className="rounded-2xl border border-border bg-background/35 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground">{layer}</div>
-              <CopyButton value={command} />
-            </div>
-            <code className="mt-3 block overflow-x-auto rounded-xl border border-border bg-muted/20 px-3 py-3 text-[11px] text-foreground">
-              {command}
-            </code>
-            <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{detail}</p>
-          </div>
-        ))}
-      </div>
+        <Grid columns={{ minWidth: 240 }} gap={3}>
+          {commands.map(([layer, command, detail]) => (
+            <Card key={layer} padding={4} variant="muted">
+              <VStack gap={3}>
+                <Text type="label" weight="semibold" color="secondary">{layer}</Text>
+                <CodeBlock code={command} language="bash" hasLanguageLabel={false} size="sm" width="100%" />
+                <Text type="supporting" color="secondary">{detail}</Text>
+              </VStack>
+            </Card>
+          ))}
+        </Grid>
 
-      <div className="mt-4 rounded-2xl border border-border bg-muted/10 p-4">
-        <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-          <AlertTriangle className="h-3.5 w-3.5" />
-          What a tool does not tell you
-        </div>
-        <p className="mt-2 text-xs leading-6 text-muted-foreground">
-          A successful DNS lookup does not prove TLS works. A successful TLS handshake
-          does not prove the application is healthy. A 200 response does not prove the
-          browser is finished rendering. Debug by layer.
-        </p>
-      </div>
-    </section>
+        <Banner
+          status="warning"
+          icon={<Icon icon={AlertTriangle} size="sm" />}
+          title="What a tool does not tell you"
+          description="A successful DNS lookup does not prove TLS works. A successful TLS handshake does not prove the application is healthy. A 200 response does not prove the browser is finished rendering. Debug by layer."
+        />
+      </VStack>
+    </Card>
   );
 }
 
@@ -525,7 +480,6 @@ export function URLJourneyLab() {
   }, [playing]);
 
   const stage = STAGES[active];
-  const progress = ((active + 1) / STAGES.length) * 100;
 
   const statCards = useMemo(
     () => [
@@ -545,133 +499,126 @@ export function URLJourneyLab() {
   }
 
   return (
-    <section className="not-prose my-8 overflow-hidden rounded-3xl border border-border bg-card/15 shadow-[0_1.5rem_5rem_rgba(0,0,0,.12)]">
-      <div className="border-b border-border bg-muted/[0.08] p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Globe className="h-4 w-4" />
-              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Interactive article artifact</span>
-            </div>
-            <h3 className="mt-2 max-w-3xl text-xl font-black tracking-tight text-foreground sm:text-2xl">
-              Replay the request: <span className="font-mono text-[0.8em]">URL → pixels</span>
-            </h3>
-            <p className="mt-2 max-w-3xl text-xs leading-6 text-muted-foreground">
-              Move through the pipeline manually or press play. Every card answers one
-              question a browser must solve before the page is useful.
-            </p>
-          </div>
+    <Card padding={0} elevation="low" className="not-prose my-8 overflow-hidden">
+      <VStack>
+        <VStack gap={5} padding={5} className="border-b border-border bg-muted">
+          <HStack gap={4} wrap="wrap" hAlign="between" vAlign="end">
+            <VStack gap={2} className="min-w-0">
+              <HStack gap={2} vAlign="center">
+                <Icon icon={Globe} size="sm" />
+                <Text type="label" weight="semibold" color="secondary">Interactive article artifact</Text>
+              </HStack>
+              <Heading level={3}>
+                Replay the request: <Code size="inherit">URL → pixels</Code>
+              </Heading>
+              <Text type="supporting" color="secondary">
+                Move through the pipeline manually or press play. Every card answers one
+                question a browser must solve before the page is useful.
+              </Text>
+            </VStack>
 
-          <button
-            type="button"
-            onClick={() => {
-              setPlaying((value) => !value);
-              if (active === STAGES.length - 1) setActive(0);
-            }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-foreground bg-foreground px-3.5 py-2.5 text-xs font-bold text-background transition hover:opacity-90"
-          >
-            {playing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
-            {playing ? "Playing journey" : "Replay journey"}
-          </button>
-        </div>
+            <Button
+              variant="primary"
+              label={playing ? "Playing journey" : "Replay journey"}
+              icon={<Icon icon={playing ? RefreshCw : Play} size="sm" className={playing ? "animate-spin" : undefined} />}
+              onClick={() => {
+                setPlaying((value) => !value);
+                if (active === STAGES.length - 1) setActive(0);
+              }}
+            />
+          </HStack>
 
-        <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-background/35">
-          <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
-            {STAGES.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => move(index)}
-                className={"flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition sm:min-w-[7rem] " + (active === index ? "bg-foreground text-background" : "hover:bg-muted text-muted-foreground")}
-                aria-current={active === index ? "step" : undefined}
-              >
-                <span className="font-mono text-[8px]">{item.number}</span>
-                <span className="truncate text-[10px] font-semibold">{item.title}</span>
-              </button>
-            ))}
-          </div>
-          <div className="h-1 bg-muted/20">
-            <div className="h-full bg-foreground transition-all duration-500" style={{ width: progress + "%" }} />
-          </div>
-        </div>
-      </div>
+          <VStack gap={2}>
+            <TabList value={stage.id} onChange={(id) => move(STAGES.findIndex((item) => item.id === id))} size="sm">
+              {STAGES.map((item) => (
+                <Tab key={item.id} value={item.id} label={`${item.number} ${item.title}`} />
+              ))}
+            </TabList>
+            <ProgressBar label="Journey progress" isLabelHidden value={active + 1} max={STAGES.length} />
+          </VStack>
+        </VStack>
 
-      <div className="p-4 sm:p-5">
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-background/30">
-            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border font-mono text-[9px]">{stage.number}</span>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-foreground">{stage.title}</div>
-                  <div className="mt-0.5 truncate font-mono text-[9px] text-muted-foreground">{stage.question}</div>
+        <VStack gap={4} padding={5}>
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+            <Card padding={0} className="min-w-0 overflow-hidden">
+              <HStack gap={3} hAlign="between" vAlign="center" paddingInline={4} paddingBlock={3} className="border-b border-border">
+                <HStack gap={2} vAlign="center" className="min-w-0">
+                  <Token size="sm" label={stage.number} />
+                  <VStack gap={0.5} className="min-w-0">
+                    <Text size="xsm" weight="bold" maxLines={1}>{stage.title}</Text>
+                    <Text type="code" size="2xs" color="secondary" maxLines={1}>{stage.question}</Text>
+                  </VStack>
+                </HStack>
+                <span className="hidden sm:block">
+                  <Token size="sm" label={stage.tool} />
+                </span>
+              </HStack>
+              <div className="overflow-x-auto p-3 text-foreground sm:p-5">
+                <div className="min-w-[620px]">
+                  <StageSvg stage={stage.id} />
                 </div>
               </div>
-              <div className="hidden rounded-lg border border-border px-2 py-1 font-mono text-[8px] text-muted-foreground sm:block">
-                {stage.tool}
-              </div>
-            </div>
-            <div className="overflow-x-auto p-3 sm:p-5">
-              <div className="min-w-[620px]">
-                <StageSvg stage={stage.id} />
-              </div>
-            </div>
+            </Card>
+
+            <Card padding={4} variant="muted">
+              <VStack gap={3} as="aside">
+                <Text type="label" weight="semibold" color="secondary">At this checkpoint</Text>
+                <Heading level={4}>{stage.question}</Heading>
+                <Text type="supporting" color="secondary">{stage.summary}</Text>
+
+                <Card padding={3}>
+                  <VStack gap={2}>
+                    <Text type="label" weight="semibold" color="secondary">What is actually moving?</Text>
+                    <Text type="code" size="xsm" wordBreak="break-word">{stage.wire}</Text>
+                  </VStack>
+                </Card>
+
+                <Card padding={3}>
+                  <VStack gap={2}>
+                    <Text type="label" weight="semibold" color="secondary">The mechanism</Text>
+                    <Text type="supporting" color="secondary">{stage.detail}</Text>
+                  </VStack>
+                </Card>
+              </VStack>
+            </Card>
           </div>
 
-          <aside className="rounded-2xl border border-border bg-muted/[0.06] p-4">
-            <div className="font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground">At this checkpoint</div>
-            <div className="mt-3 text-base font-bold text-foreground">{stage.question}</div>
-            <p className="mt-2 text-xs leading-6 text-muted-foreground">{stage.summary}</p>
+          <Grid columns={{ minWidth: 180 }} gap={2}>
+            {statCards.map(([number, title, detail]) => (
+              <Card key={number} padding={3}>
+                <VStack gap={1}>
+                  <Text type="code" size="2xs" color="secondary">{number}</Text>
+                  <Text size="xsm" weight="bold">{title}</Text>
+                  <Text size="2xs" color="secondary">{detail}</Text>
+                </VStack>
+              </Card>
+            ))}
+          </Grid>
 
-            <div className="mt-4 rounded-xl border border-border bg-background/35 p-3">
-              <div className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">What is actually moving?</div>
-              <code className="mt-2 block break-words text-[10px] leading-5 text-foreground">{stage.wire}</code>
-            </div>
+          <HStack gap={3} hAlign="between" vAlign="center">
+            <Button
+              size="sm"
+              label="Previous"
+              icon={<Icon icon={ArrowLeft} size="sm" />}
+              onClick={() => move(active - 1)}
+              isDisabled={active === 0}
+            />
 
-            <div className="mt-3 rounded-xl border border-border bg-background/35 p-3">
-              <div className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">The mechanism</div>
-              <p className="mt-2 text-[11px] leading-5 text-muted-foreground">{stage.detail}</p>
-            </div>
-          </aside>
-        </div>
+            <Text type="code" size="xsm" color="secondary" hasTabularNumbers>
+              {active + 1} / {STAGES.length}
+            </Text>
 
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {statCards.map(([number, title, detail]) => (
-            <div key={number} className="rounded-xl border border-border bg-background/25 px-3 py-3">
-              <div className="font-mono text-[8px] text-muted-foreground">{number}</div>
-              <div className="mt-1 text-[10px] font-bold text-foreground">{title}</div>
-              <div className="mt-1 text-[9px] text-muted-foreground">{detail}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => move(active - 1)}
-            disabled={active === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-[10px] font-bold text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Previous
-          </button>
-
-          <span className="font-mono text-[9px] text-muted-foreground">
-            {active + 1} / {STAGES.length}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => move(active + 1)}
-            disabled={active === STAGES.length - 1}
-            className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-[10px] font-bold text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            Next
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-    </section>
+            <Button
+              size="sm"
+              label="Next"
+              endContent={<Icon icon={ArrowRight} size="sm" />}
+              onClick={() => move(active + 1)}
+              isDisabled={active === STAGES.length - 1}
+            />
+          </HStack>
+        </VStack>
+      </VStack>
+    </Card>
   );
 }
 

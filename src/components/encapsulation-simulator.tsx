@@ -2,9 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import { Play, Pause, RotateCcw, StepForward, ArrowDownUp, Package } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 interface Step {
   layer: string;
@@ -141,117 +148,106 @@ export function EncapsulationSimulator() {
   );
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <Package className="w-5 h-5 text-foreground" />
-          Encapsulation & Decapsulation Simulator
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm">
-          Step through how each layer adds its own header on the sender — and strips it off on the receiver.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={6}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={Package} size="md" />
+            <Heading level={3}>Encapsulation & Decapsulation Simulator</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">
+            Step through how each layer adds its own header on the sender — and strips it off on the receiver.
+          </Text>
+        </VStack>
+
         {/* Mode toggle */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button
-            variant={mode === "encap" ? "default" : "outline"}
-            onClick={() => switchMode("encap")}
-            className="flex-1 cursor-pointer font-semibold transition-all duration-300"
-          >
-            Sender: Encapsulation ↓
-          </Button>
-          <Button
-            variant={mode === "decap" ? "default" : "outline"}
-            onClick={() => switchMode("decap")}
-            className="flex-1 cursor-pointer font-semibold transition-all duration-300"
-          >
-            Receiver: Decapsulation ↑
-          </Button>
-        </div>
+        <SegmentedControl
+          label="Simulation direction"
+          layout="fill"
+          value={mode}
+          onChange={(v) => switchMode(v as "encap" | "decap")}
+        >
+          <SegmentedControlItem value="encap" label="Sender: Encapsulation ↓" />
+          <SegmentedControlItem value="decap" label="Receiver: Decapsulation ↑" />
+        </SegmentedControl>
 
         {/* Packet Visual */}
-        <div className="border border-border rounded-xl p-5 bg-background/30 space-y-4">
-          <div className="flex items-center justify-center gap-1 flex-wrap min-h-[76px]">
-            {headers.bits ? (
-              <div className="font-mono text-xs sm:text-sm text-foreground border border-dashed border-foreground/50 rounded-md px-4 py-3 bg-muted/20 animate-pulse">
-                01001000 01101001 00100001 ··· bits on the wire
-              </div>
-            ) : (
-              <>
-                {headerBlock("ETH", "MAC hdr", headers.eth)}
-                {headerBlock("IP", "Net hdr", headers.ip)}
-                {headerBlock("TCP", "Trans hdr", headers.tcp)}
-                <div className="border border-foreground bg-foreground text-background rounded-md px-3 py-3 text-center">
-                  <div className="font-mono text-[10px] font-bold whitespace-nowrap">HTTP DATA</div>
-                  <div className="font-mono text-[8px] opacity-70 whitespace-nowrap">GET /</div>
+        <Card padding={5} variant="muted">
+          <VStack gap={4}>
+            <div className="flex items-center justify-center gap-1 flex-wrap min-h-[76px]">
+              {headers.bits ? (
+                <div className="font-mono text-xs sm:text-sm text-foreground border border-dashed border-foreground/50 rounded-md px-4 py-3 bg-muted/20 animate-pulse">
+                  01001000 01101001 00100001 ··· bits on the wire
                 </div>
-                {headerBlock("FCS", "trailer", headers.fcs)}
-              </>
-            )}
-          </div>
-
-          {/* Progress rail */}
-          <div className="flex items-center gap-1.5">
-            {steps.map((s, i) => (
-              <button
-                key={i}
-                onClick={() => { setStep(i); setPlaying(false); }}
-                aria-label={`Go to step ${i + 1}`}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
-                  i <= step ? "bg-foreground" : "bg-border"
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Step description */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border/60 pt-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  Step {step + 1}/{steps.length}
-                </Badge>
-                <span className="text-xs font-mono text-muted-foreground">{current.layer}</span>
-              </div>
-              <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
-                <ArrowDownUp className="w-4 h-4" />
-                {current.action}
-                <Badge className="font-mono text-[10px]">PDU: {current.pdu}</Badge>
-              </h4>
-              <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">{current.desc}</p>
+              ) : (
+                <>
+                  {headerBlock("ETH", "MAC hdr", headers.eth)}
+                  {headerBlock("IP", "Net hdr", headers.ip)}
+                  {headerBlock("TCP", "Trans hdr", headers.tcp)}
+                  <div className="border border-foreground bg-foreground text-background rounded-md px-3 py-3 text-center">
+                    <div className="font-mono text-[10px] font-bold whitespace-nowrap">HTTP DATA</div>
+                    <div className="font-mono text-[8px] opacity-70 whitespace-nowrap">GET /</div>
+                  </div>
+                  {headerBlock("FCS", "trailer", headers.fcs)}
+                </>
+              )}
             </div>
-          </div>
-        </div>
+
+            {/* Progress rail */}
+            <div className="flex items-center gap-1.5">
+              {steps.map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => { setStep(i); setPlaying(false); }}
+                  aria-label={`Go to step ${i + 1}`}
+                  className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
+                    i <= step ? "bg-foreground" : "bg-border"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <Divider />
+
+            {/* Step description */}
+            <VStack gap={1.5}>
+              <HStack gap={2} wrap="wrap" vAlign="center">
+                <Badge label={`Step ${step + 1}/${steps.length}`} />
+                <Text type="code" size="xsm" color="secondary">{current.layer}</Text>
+              </HStack>
+              <HStack gap={2} wrap="wrap" vAlign="center">
+                <Icon icon={ArrowDownUp} size="sm" />
+                <Heading level={4}>{current.action}</Heading>
+                <Token size="sm" color="blue" label={`PDU: ${current.pdu}`} />
+              </HStack>
+              <Text type="supporting" color="secondary">{current.desc}</Text>
+            </VStack>
+          </VStack>
+        </Card>
 
         {/* Controls */}
-        <div className="flex flex-col sm:flex-row gap-2">
+        <HStack gap={2} wrap="wrap">
           <Button
+            label={playing ? "Pause" : "Auto Play"}
+            icon={<Icon icon={playing ? Pause : Play} size="sm" />}
             onClick={() => { if (isLast) { setStep(0); } setPlaying(!playing); }}
-            variant="secondary"
-            className="flex-1 cursor-pointer font-semibold"
-          >
-            {playing ? <Pause className="w-4 h-4 mr-1.5" /> : <Play className="w-4 h-4 mr-1.5 fill-current" />}
-            {playing ? "Pause" : "Auto Play"}
-          </Button>
+          />
           <Button
+            label="Next Step"
+            variant="primary"
+            icon={<Icon icon={StepForward} size="sm" />}
             onClick={() => setStep((s) => Math.min(s + 1, steps.length - 1))}
-            disabled={isLast}
-            className="flex-1 cursor-pointer font-semibold"
-          >
-            <StepForward className="w-4 h-4 mr-1.5" />
-            Next Step
-          </Button>
+            isDisabled={isLast}
+          />
           <Button
+            label="Reset"
             variant="ghost"
+            icon={<Icon icon={RotateCcw} size="sm" />}
             onClick={() => { setStep(0); setPlaying(false); }}
-            className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 mr-1" />
-            Reset
-          </Button>
-        </div>
-      </CardContent>
+          />
+        </HStack>
+      </VStack>
     </Card>
   );
 }

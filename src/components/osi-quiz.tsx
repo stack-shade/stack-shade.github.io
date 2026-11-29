@@ -2,9 +2,17 @@
 
 import React, { useState } from "react";
 import { BrainCircuit, CheckCircle2, XCircle, RotateCcw, Trophy, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 interface Question {
   q: string;
@@ -124,116 +132,95 @@ export function OSIQuiz() {
     "Re-read the layers and try again — it will click.";
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <BrainCircuit className="w-5 h-5 text-foreground" />
-          OSI Practice Quiz — Instant Feedback
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm">
-          10 questions modeled on CCNA, GATE and university exam patterns, including troubleshooting scenarios.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={5}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={BrainCircuit} size="md" />
+            <Heading level={3}>OSI Practice Quiz — Instant Feedback</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">
+            10 questions modeled on CCNA, GATE and university exam patterns, including troubleshooting scenarios.
+          </Text>
+        </VStack>
+
         {finished ? (
-          <div className="border border-border rounded-xl p-8 bg-background/30 text-center space-y-4">
-            <Trophy className="w-10 h-10 mx-auto text-foreground" />
-            <div>
-              <div className="text-4xl font-black text-foreground font-mono">
-                {score}/{QUESTIONS.length}
-              </div>
-              <p className="text-sm text-muted-foreground mt-2">{grade}</p>
-            </div>
-            <div className="w-full max-w-xs mx-auto h-2 rounded-full bg-border overflow-hidden">
-              <div
-                className="h-full bg-foreground transition-all duration-700"
-                style={{ width: `${(score / QUESTIONS.length) * 100}%` }}
-              />
-            </div>
-            <Button onClick={restart} className="cursor-pointer font-semibold">
-              <RotateCcw className="w-4 h-4 mr-1.5" />
-              Retake Quiz
-            </Button>
-          </div>
+          <Card padding={8} variant="muted">
+            <VStack gap={4} hAlign="center">
+              <Icon icon={Trophy} size="lg" />
+              <VStack gap={2} hAlign="center">
+                <Text type="display-2" hasTabularNumbers>
+                  {score}/{QUESTIONS.length}
+                </Text>
+                <Text type="supporting" color="secondary">{grade}</Text>
+              </VStack>
+              <VStack width="100%" maxWidth={320}>
+                <ProgressBar label="Final score" isLabelHidden value={score} max={QUESTIONS.length} />
+              </VStack>
+              <Button label="Retake Quiz" icon={<Icon icon={RotateCcw} size="sm" />} onClick={restart} />
+            </VStack>
+          </Card>
         ) : (
-          <div className="space-y-5">
+          <VStack gap={5}>
             {/* Progress */}
-            <div className="flex items-center justify-between gap-4">
-              <Badge variant="outline" className="font-mono text-[10px]">
-                Question {index + 1}/{QUESTIONS.length}
-              </Badge>
-              <div className="flex items-center gap-1.5 flex-1 max-w-48">
-                {QUESTIONS.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
-                      i < index ? "bg-foreground" : i === index ? "bg-foreground/50" : "bg-border"
-                    }`}
-                  />
-                ))}
-              </div>
-              <Badge variant="secondary" className="font-mono text-[10px]">
-                Score {score}
-              </Badge>
-            </div>
+            <HStack gap={4} vAlign="center" hAlign="between">
+              <Badge label={`Question ${index + 1}/${QUESTIONS.length}`} />
+              <VStack width="100%" maxWidth={192}>
+                <ProgressBar label="Quiz progress" isLabelHidden value={index} max={QUESTIONS.length} />
+              </VStack>
+              <Badge variant="info" label={`Score ${score}`} />
+            </HStack>
 
             {/* Question */}
-            <div className="border border-border rounded-xl p-5 bg-background/30 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <h4 className="font-bold text-foreground text-sm sm:text-base leading-snug">{question.q}</h4>
-                <Badge variant="outline" className="font-mono text-[9px] shrink-0">{question.tag}</Badge>
-              </div>
+            <Card padding={5} variant="muted">
+              <VStack gap={4}>
+                <HStack gap={3} vAlign="start" hAlign="between">
+                  <Heading level={4}>{question.q}</Heading>
+                  <Token size="sm" label={question.tag} />
+                </HStack>
 
-              <div className="grid sm:grid-cols-2 gap-2">
-                {question.options.map((opt, i) => {
-                  const isCorrect = picked !== null && i === question.answer;
-                  const isWrongPick = picked === i && i !== question.answer;
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => pick(i)}
-                      disabled={picked !== null}
-                      className={`border rounded-lg px-3.5 py-3 text-left text-xs sm:text-sm font-medium transition-all duration-300 flex items-center justify-between gap-2 ${
-                        isCorrect
-                          ? "border-foreground bg-foreground text-background"
-                          : isWrongPick
-                            ? "border-destructive bg-destructive/10 text-foreground"
-                            : picked !== null
-                              ? "border-border bg-background/20 text-muted-foreground opacity-60"
-                              : "border-border bg-background/30 hover:border-foreground/50 hover:bg-muted/20 cursor-pointer text-foreground"
-                      }`}
-                    >
-                      <span>{opt}</span>
-                      {isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                      {isWrongPick && <XCircle className="w-4 h-4 shrink-0 text-destructive" />}
-                    </button>
-                  );
-                })}
-              </div>
+                <Grid columns={{ minWidth: 220 }} gap={2}>
+                  {question.options.map((opt, i) => {
+                    const isCorrect = picked !== null && i === question.answer;
+                    const isWrongPick = picked === i && i !== question.answer;
+                    return (
+                      <Button
+                        key={i}
+                        label={opt}
+                        width="100%"
+                        variant={isCorrect ? "primary" : isWrongPick ? "destructive" : "secondary"}
+                        isDisabled={picked !== null && !isCorrect && !isWrongPick}
+                        aria-disabled={picked !== null}
+                        endContent={
+                          isCorrect ? <Icon icon={CheckCircle2} size="sm" /> : isWrongPick ? <Icon icon={XCircle} size="sm" /> : undefined
+                        }
+                        onClick={() => pick(i)}
+                      />
+                    );
+                  })}
+                </Grid>
 
-              {picked !== null && (
-                <div className="border border-border/70 rounded-lg p-3.5 bg-muted/10">
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    <strong className="text-foreground">
-                      {picked === question.answer ? "Correct. " : "Not quite. "}
-                    </strong>
-                    {question.explanation}
-                  </p>
-                </div>
-              )}
-            </div>
+                {picked !== null && (
+                  <Banner
+                    status={picked === question.answer ? "success" : "error"}
+                    title={picked === question.answer ? "Correct." : "Not quite."}
+                    description={question.explanation}
+                  />
+                )}
+              </VStack>
+            </Card>
 
             <Button
+              label={index === QUESTIONS.length - 1 ? "See Results" : "Next Question"}
+              variant="primary"
+              width="100%"
+              endContent={<Icon icon={ArrowRight} size="sm" />}
+              isDisabled={picked === null}
               onClick={next}
-              disabled={picked === null}
-              className="w-full cursor-pointer font-semibold"
-            >
-              {index === QUESTIONS.length - 1 ? "See Results" : "Next Question"}
-              <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </div>
+            />
+          </VStack>
         )}
-      </CardContent>
+      </VStack>
     </Card>
   );
 }
