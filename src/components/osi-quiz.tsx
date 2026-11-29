@@ -76,7 +76,7 @@ const QUESTIONS: Question[] = [
     q: "You're live-streaming a cricket match and can tolerate a few dropped frames, but not delay. TCP or UDP?",
     options: ["TCP — reliability first", "UDP — speed first", "TCP with retries", "Neither works"],
     answer: 1,
-    explanation: "UDP is connectionless with no retransmission — perfect for live streams, gaming and DNS where latency beats perfection.",
+    explanation: "UDP is connectionless with no retransmission, a good fit for live streams, gaming and DNS where latency beats perfection.",
     tag: "TCP vs UDP",
   },
   {
@@ -126,7 +126,7 @@ export function OSIQuiz() {
   };
 
   const grade =
-    score >= 9 ? "CCNA-ready. Outstanding." :
+    score >= 9 ? "Excellent. You know your layers." :
     score >= 7 ? "Strong networking fundamentals." :
     score >= 5 ? "Good start — review the weak spots above." :
     "Re-read the layers and try again — it will click.";

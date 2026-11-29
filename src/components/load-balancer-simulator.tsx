@@ -201,7 +201,7 @@ export function LoadBalancerSimulator() {
           <VStack gap={3}>
             <Text type="label" weight="semibold" color="secondary">Gateway Routing Log (Recent 5)</Text>
             {requestLog.length === 0 ? (
-              <EmptyState isCompact title="No active requests" description="Send a request to start logs." />
+              <EmptyState isCompact title="No active requests" description="Send a request to start the log." />
             ) : (
               <List hasDividers density="compact">
                 {requestLog.map((log) => (

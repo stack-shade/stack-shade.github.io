@@ -1,4 +1,3 @@
-import React from "react";
 import { Metadata } from "next";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
@@ -6,9 +5,9 @@ import { Card } from "@astryxdesign/core/Card";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading"
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { Text } from "@astryxdesign/core/Text"
+import { Text } from "@astryxdesign/core/Text";
 import { ArticleShell } from "@/components/article-shell";
 import { LoadBalancerSimulator } from "@/components/load-balancer-simulator";
 import { ConsistentHashingSimulator } from "@/components/consistent-hashing-simulator";
@@ -20,280 +19,519 @@ const article = getArticle("system-design-internals")!;
 
 export const metadata: Metadata = buildArticleMetadata(article);
 
+const L4_L7_DIAGRAM = String.raw`                 ┌──────────────────────┐
+                 │   L4 load balancer   │  reads IP + port only
+ clients ──TCP──▶│  (connection-level)  │──▶ pool A (any server)
+                 └──────────────────────┘
+
+                 ┌──────────────────────┐   /api/*    ──▶ API pool
+ clients ──TLS──▶│   L7 load balancer   │   /static/* ──▶ CDN / static pool
+                 │ (terminates TLS,     │   Host: admin ─▶ admin pool
+                 │  reads HTTP request) │
+                 └──────────────────────┘`;
+
+const RING_DIAGRAM = String.raw`            Node A (hash 0)
+                 ●
+        key 2 ·      · key 1
+              ╱        ╲
+            ╱            ╲
+  Node C ●                 ● Node B
+            ╲            ╱
+              ╲   ·    ╱
+                key 3
+
+  Walk clockwise from a key's position to the first node:
+  key 1 ─▶ Node B    key 3 ─▶ Node C    key 2 ─▶ Node A`;
+
+const SINGLE_FLIGHT = `import "golang.org/x/sync/singleflight"
+
+var group singleflight.Group
+
+// FetchHotKey lets only one goroutine per key reach the database.
+// Concurrent callers for the same key wait and share its result.
+func FetchHotKey(ctx context.Context, key string) (Data, error) {
+\tif v, ok := cache.Get(key); ok {
+\t\treturn v, nil
+\t}
+
+\tv, err, _ := group.Do(key, func() (any, error) {
+\t\t// Re-check: another caller may have filled the cache already.
+\t\tif v, ok := cache.Get(key); ok {
+\t\t\treturn v, nil
+\t\t}
+\t\td, err := db.Query(ctx, key)
+\t\tif err != nil {
+\t\t\treturn nil, err
+\t\t}
+\t\t// Jitter the TTL so hot keys do not all expire at the same moment.
+\t\tcache.Set(key, d, baseTTL+randomJitter())
+\t\treturn d, nil
+\t})
+\tif err != nil {
+\t\treturn Data{}, err
+\t}
+\treturn v.(Data), nil
+}`;
+
+const IDEMPOTENT_CONSUMER = `BEGIN;
+
+-- Fails with a unique-violation if this event was already processed.
+INSERT INTO processed_events (event_id) VALUES ($1);
+
+UPDATE accounts SET balance = balance - $2 WHERE id = $3;
+
+COMMIT;
+-- Only after COMMIT succeeds does the consumer ack the message.`;
+
 export default function ArticlePage() {
   return (
     <ArticleShell article={article}>
       <Text as="p" display="block">
-        When a software system transitions from handling a few hundred requests a second to millions, the primary bottleneck shifts from writing efficient code to coordinate resource communications. Scaling is, at its core, the study of managing bottlenecks, reducing latency, and ensuring data consensus across network boundaries.
+        A system that serves a few hundred requests a second can usually run on one well-tuned server. At millions of
+        requests a second, the hard part stops being the code inside a server and becomes the coordination between
+        servers: who handles which request, where data lives, what happens when a machine disappears, and how copies of
+        the same data agree.
       </Text>
       <Text as="p" display="block">
-        In this visual deep dive, we will break down the crucial layers of high-scale distributed systems: load balancers, cache consistency patterns, consistent hashing rings, messaging guarantees, and consensus algorithms.
+        This article walks through five building blocks that show up in almost every large system: load balancing,
+        caching, sharding with consistent hashing, message delivery guarantees, and consensus. Each section covers how
+        the mechanism works, where it breaks, and what teams do about it.
       </Text>
 
       <Divider />
 
-      {/* Section 1: Load Balancing */}
-        <Heading level={2}>1. Load Balancing: Layer 4 vs Layer 7 Routing</Heading>
-        <Text as="p" display="block">
-          Load balancers act as traffic cops, distributing requests across web servers. However, they route traffic at different abstraction levels of the OSI model:
-        </Text>
+      <Heading level={2} id="load-balancing">
+        1. Load balancing: Layer 4 vs Layer 7
+      </Heading>
+      <Text as="p" display="block">
+        A load balancer spreads requests across a pool of servers so that no single machine becomes the bottleneck and
+        a failed machine can be taken out of rotation. The main design choice is how much of the request the balancer
+        reads before it decides where to send it.
+      </Text>
 
-        <Grid columns={{ minWidth: 240, max: 2 }} gap={4}>
-          <Card>
-            <VStack gap={2}>
-              <Badge label="Layer 4 (Transport)" />
-              <Heading level={3}>L4 Routing (TCP/UDP)</Heading>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">How it works:</Text> Operates at the transport layer, inspecting packet IP addresses and port numbers. It does not parse the application payloads.
-              </Text>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">Pros:</Text> Extremely fast, low CPU consumption, secures TCP connections directly.
-              </Text>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">Cons:</Text> Cannot route based on HTTP paths, cookies, or headers. No smart SSL termination.
-              </Text>
-            </VStack>
-          </Card>
-
-          <Card>
-            <VStack gap={2}>
-              <Badge label="Layer 7 (Application)" />
-              <Heading level={3}>L7 Routing (HTTP/HTTPS)</Heading>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">How it works:</Text> Operates at the application layer. Parses full HTTP headers, cookies, query parameters, and payload data.
-              </Text>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">Pros:</Text> Smart routing (e.g., routing <Code>/api</Code> to service A, <Code>/static</Code> to CDN), SSL termination, header injection.
-              </Text>
-              <Text type="supporting" color="secondary" display="block">
-                <Text weight="semibold">Cons:</Text> Higher latency, CPU intensive (decrypts SSL packets to read payloads).
-              </Text>
-            </VStack>
-          </Card>
-        </Grid>
-
-        {/* L4 vs L7 Diagram */}
-        <Card variant="muted">
-          <VStack gap={3} align="center">
-          <Text type="code" color="secondary">Layer 4 vs Layer 7 Architecture Flow</Text>
-          <svg viewBox="0 0 600 200" className="w-full max-w-lg text-foreground fill-none stroke-current" strokeWidth="1.5">
-            {/* L4 Path */}
-            <text x="10" y="45" fontSize="10" className="font-mono stroke-none fill-muted-foreground">Client Packets</text>
-            <rect x="10" y="60" width="70" height="35" rx="5" />
-            <text x="45" y="80" fontSize="10" textAnchor="middle" className="stroke-none fill-foreground">Clients</text>
-
-            <path d="M 80 77 L 160 77" strokeDasharray="3 3" />
-            <polygon points="160,77 155,74 155,80" className="fill-foreground" />
-
-            <rect x="160" y="30" width="100" height="35" rx="5" />
-            <text x="210" y="52" fontSize="9" textAnchor="middle" className="stroke-none fill-foreground">L4 Load Balancer</text>
-            <text x="210" y="61" fontSize="7" textAnchor="middle" className="stroke-none fill-muted-foreground">IP/TCP Headers Only</text>
-
-            <path d="M 260 47 L 380 47" />
-            <polygon points="380,47 375,44 375,50" className="fill-foreground" />
-
-            {/* L7 Path */}
-            <path d="M 80 77 L 160 137" strokeDasharray="3 3" />
-            <polygon points="160,137 154,133 158,139" className="fill-foreground" />
-
-            <rect x="160" y="120" width="100" height="35" rx="5" />
-            <text x="210" y="142" fontSize="9" textAnchor="middle" className="stroke-none fill-foreground">L7 Load Balancer</text>
-            <text x="210" y="151" fontSize="7" textAnchor="middle" className="stroke-none fill-muted-foreground">Parses HTTP Headers</text>
-
-            <path d="M 260 137 L 380 137" />
-            <polygon points="380,137 375,134 375,140" className="fill-foreground" />
-
-            {/* Backend Servers */}
-            <rect x="380" y="30" width="110" height="35" rx="5" />
-            <text x="435" y="52" fontSize="9" textAnchor="middle" className="stroke-none fill-foreground">App Server Pool A</text>
-
-            <rect x="380" y="120" width="110" height="35" rx="5" />
-            <text x="435" y="142" fontSize="9" textAnchor="middle" className="stroke-none fill-foreground">App Server Pool B</text>
-          </svg>
+      <Grid columns={{ minWidth: 240, max: 2 }} gap={4}>
+        <Card>
+          <VStack gap={2}>
+            <Badge label="Layer 4 (transport)" />
+            <Heading level={3}>L4: route by connection</Heading>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">How it works:</Text> looks at IP addresses and ports, picks a backend, and
+              forwards the whole TCP or UDP flow there. It does not parse HTTP.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Strengths:</Text> very fast, low CPU cost, works for any TCP or UDP protocol
+              (databases, MQTT, gRPC, game servers). TLS can pass through untouched to the backend.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Limits:</Text> cannot route on paths, headers, or cookies. One long-lived
+              connection always lands on one backend, so traffic can stay uneven.
+            </Text>
           </VStack>
         </Card>
 
-        <Text as="p" display="block">
-          Experiment below with how different load balancer algorithms distribute traffic to backends:
-        </Text>
+        <Card>
+          <VStack gap={2}>
+            <Badge label="Layer 7 (application)" />
+            <Heading level={3}>L7: route by request</Heading>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">How it works:</Text> terminates the client connection (and TLS), parses each
+              HTTP request, then opens or reuses its own connection to the chosen backend.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Strengths:</Text> content-based routing (send <Code>/api</Code> to one service and{" "}
+              <Code>/static</Code> to another), per-request balancing over HTTP/2, header injection, retries, rate
+              limits, and central certificate management.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Limits:</Text> more CPU and latency per request, because it must decrypt and
+              parse traffic. It also becomes a component that sees plaintext and must be secured.
+            </Text>
+          </VStack>
+        </Card>
+      </Grid>
 
-        <LoadBalancerSimulator />
+      <CodeBlock code={L4_L7_DIAGRAM} title="L4 vs L7 routing" hasLanguageLabel={false} width="100%" size="sm" />
 
-      <Divider />
+      <Text as="p" display="block">
+        Many production setups use both: an L4 balancer at the edge spreads connections across a fleet of L7 proxies,
+        and the L7 proxies make the per-request routing decisions.
+      </Text>
 
-      {/* Section 2: Caching */}
-        <Heading level={2}>2. Caching Strategies: Cache-Aside vs Write-Behind</Heading>
-        <Text as="p" display="block">
-          Caching is the single most effective way to optimize database load, but it introduces the hardest problem in computer science: cache invalidation.
-        </Text>
-
-        <VStack gap={3}>
-          <Card>
-            <VStack gap={2}>
-              <Heading level={3}>A. Cache-Aside (Lazy Loading)</Heading>
-              <Text type="supporting" color="secondary" display="block">
-              The application queries the cache first. If there is a cache miss, it reads the data from the database, writes it to the cache, and returns it to the client.
-              <br />
-              <em>Tradeoff:</em> Cache misses suffer double-query latency. Data can become stale if updates go directly to the DB without purging cache.
-              </Text>
-            </VStack>
-          </Card>
-
-          <Card>
-            <VStack gap={2}>
-              <Heading level={3}>B. Write-Behind (Write-Back)</Heading>
-              <Text type="supporting" color="secondary" display="block">
-              The application writes data directly to the cache. An asynchronous worker or queue subsequently syncs this cache change back to the database.
-              <br />
-              <em>Tradeoff:</em> Extremely low write latency, but if the cache crashes before the data syncs to the DB, data is lost.
-              </Text>
-            </VStack>
-          </Card>
-        </VStack>
-
-        <Banner
-          status="warning"
-          title="Advanced bug: the cache stampede (thundering herd)"
-          description="When a hot cache key expires, thousands of concurrent requests might hit the cache simultaneously, see a miss, and query the database at the exact same moment. This can easily trigger database lockouts."
+      <Heading level={3}>Choosing an algorithm</Heading>
+      <List listStyle="disc">
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Round robin</Text> sends each new request to the next server in turn. It works
+              when requests cost about the same and servers are identical.
+            </>
+          }
         />
-        <CodeBlock language="go" title="Single-flight mutex" width="100%" code={`// Mitigating Cache Stampede using Single-Flight / Mutex Locking
-func FetchHotKey(key string) (Data, error) {
-  val, ok := Cache.Get(key)
-  if ok { return val, nil }
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Least connections</Text> sends work to the server with the fewest active
+              connections. It handles uneven request costs better, such as a mix of quick reads and slow reports.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Hashing</Text> on client IP or a key keeps the same client on the same server,
+              which helps local caches but can create hot spots.
+            </>
+          }
+        />
+      </List>
+      <Text as="p" display="block">
+        Whatever the algorithm, the balancer also needs health checks. Without them it keeps sending traffic to a
+        crashed server. Try the algorithms below and watch how load spreads across backends.
+      </Text>
 
-  // Lock so only 1 thread fetches from DB
-  Mutex.Lock(key)
-  defer Mutex.Unlock(key)
-
-  // Double-check cache inside lock
-  val, ok = Cache.Get(key)
-  if ok { return val, nil }
-
-  dbVal := Database.Query(key)
-  Cache.Set(key, dbVal, expire)
-  return dbVal, nil
-}`} />
+      <LoadBalancerSimulator />
 
       <Divider />
 
-      {/* Section 3: Consistent Hashing */}
-        <Heading level={2}>3. Sharding & Consistent Hashing Rings</Heading>
-        <Text as="p" display="block">
-          When a database grows too large for a single machine, we shard (partition) it. However, simple sharding algorithms like <Code>Hash(key) % N</Code> (where N is the number of database servers) have a critical flaw: if N changes (adding/removing a node), almost all keys map to new servers. This triggers a massive database query cascade as cache hit rates drop to zero.
-        </Text>
-        <Text as="p" display="block">
-          <Text weight="semibold">Consistent Hashing</Text> solves this by mapping both servers and keys onto a circular ring (hash ring):
-        </Text>
+      <Heading level={2} id="caching-strategies">
+        2. Caching strategies and the stampede problem
+      </Heading>
+      <Text as="p" display="block">
+        A cache in front of a database can absorb most read traffic, but every cache creates a second copy of the data.
+        The strategy you pick decides who keeps the two copies in sync, and what you lose when they drift.
+      </Text>
 
-        {/* Hash Ring SVG Diagram */}
-        <Card variant="muted">
-          <VStack gap={3} align="center">
-          <Text type="code" color="secondary">The 360° Consistent Hashing Ring</Text>
-          <svg viewBox="0 0 300 300" className="w-64 h-64 text-foreground fill-none stroke-current" strokeWidth="1.5">
-            <circle cx="150" cy="150" r="100" strokeDasharray="3 3" />
-
-            <circle cx="150" cy="50" r="8" className="fill-foreground" />
-            <text x="150" y="38" fontSize="8" textAnchor="middle" className="stroke-none fill-foreground font-semibold font-mono">Node A</text>
-
-            <circle cx="236" cy="200" r="8" className="fill-foreground" />
-            <text x="250" y="204" fontSize="8" className="stroke-none fill-foreground font-semibold font-mono">Node B</text>
-
-            <circle cx="64" cy="200" r="8" className="fill-foreground" />
-            <text x="50" y="204" fontSize="8" textAnchor="end" className="stroke-none fill-foreground font-semibold font-mono">Node C</text>
-
-            <circle cx="200" cy="70" r="4" className="fill-muted-foreground" />
-            <text x="210" y="73" fontSize="8" className="stroke-none fill-muted-foreground font-mono">Key 1 (routes to B)</text>
-
-            <circle cx="95" cy="90" r="4" className="fill-muted-foreground" />
-            <text x="90" y="85" fontSize="8" textAnchor="end" className="stroke-none fill-muted-foreground font-mono">Key 2 (routes to A)</text>
-
-            <path d="M 200 70 A 100 100 0 0 1 236 200" strokeDasharray="2 2" />
-            <polygon points="236,200 231,194 227,198" className="fill-foreground" />
-
-            <path d="M 95 90 A 100 100 0 0 1 150 50" strokeDasharray="2 2" />
-            <polygon points="150,50 144,55 149,57" className="fill-foreground" />
-          </svg>
+      <VStack gap={3}>
+        <Card>
+          <VStack gap={2}>
+            <Heading level={3}>Cache-aside (lazy loading)</Heading>
+            <Text type="supporting" color="secondary" display="block">
+              The application reads the cache first. On a miss it reads the database, stores the result in the cache,
+              and returns it. On a write it updates the database and deletes the cached key.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Trade-off:</Text> a miss costs a cache round trip, a database read, and a cache
+              write. If a write path forgets to invalidate, readers see stale data until the TTL expires.
+            </Text>
           </VStack>
         </Card>
 
-        <Text as="p" display="block">
-          Keys are hashed and mapped to a position on the ring. The system traverses clockwise to find the first server node. When a node is added or removed, only a fraction of keys (roughly <Code>K/N</Code>) need to be remapped to other nodes, leaving the rest of the database cluster unaffected.
-        </Text>
+        <Card>
+          <VStack gap={2}>
+            <Heading level={3}>Write-through</Heading>
+            <Text type="supporting" color="secondary" display="block">
+              Every write goes to the cache and the database in the same operation, so the cache is always warm for
+              recently written keys.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Trade-off:</Text> writes are slower, and the cache fills with data that may
+              never be read.
+            </Text>
+          </VStack>
+        </Card>
 
-        <ConsistentHashingSimulator />
+        <Card>
+          <VStack gap={2}>
+            <Heading level={3}>Write-behind (write-back)</Heading>
+            <Text type="supporting" color="secondary" display="block">
+              The application writes only to the cache. A background worker later flushes changes to the database,
+              often in batches.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">Trade-off:</Text> very low write latency, but writes that have not been flushed
+              are lost if the cache node fails. Use it only for data you can afford to lose or rebuild.
+            </Text>
+          </VStack>
+        </Card>
+      </VStack>
 
-      <Divider />
+      <Banner
+        status="warning"
+        title="Failure mode: the cache stampede (thundering herd)"
+        description="When a hot key expires, every concurrent request misses at once and queries the database for the same row. A key read 10,000 times a second can turn into thousands of identical queries in a few milliseconds, enough to overload the database and push the outage outward."
+      />
 
-      {/* Section 4: Message Queues */}
-        <Heading level={2}>4. Message Queues & Event Delivery Guarantees</Heading>
-        <Text as="p" display="block">
-          Event-driven microservices rely on message brokers like Kafka or RabbitMQ. When designing event pipelines, you must choose a delivery guarantee:
-        </Text>
+      <Text as="p" display="block">
+        The usual fix inside one process is request coalescing: the first caller fetches the value and everyone else
+        waits for its result. In Go, <Code>golang.org/x/sync/singleflight</Code> does this per key.
+      </Text>
 
-        <VStack gap={3}>
-          <Card>
-            <VStack gap={2}>
-              <HStack gap={2} justify="between" align="center" wrap="wrap">
-                <Heading level={3}>1. At-Most-Once Delivery</Heading>
-                <Badge label="No Retries" />
-              </HStack>
-              <Text type="supporting" color="secondary" display="block">
-              Messages are dispatched without confirmation. If a network blip occurs or a worker crashes, the event is permanently lost.
-              </Text>
-            </VStack>
-          </Card>
+      <CodeBlock language="go" title="Coalescing misses with singleflight" width="100%" code={SINGLE_FLIGHT} />
 
-          <Card>
-            <VStack gap={2}>
-              <HStack gap={2} justify="between" align="center" wrap="wrap">
-                <Heading level={3}>2. At-Least-Once Delivery</Heading>
-                <Badge label="Retries + Idempotency" />
-              </HStack>
-              <Text type="supporting" color="secondary" display="block">
-              The producer keeps retrying until it receives an acknowledgment. This guarantees no message loss, but can deliver duplicates.
-              <br />
-              <Text weight="semibold">Architectural Solution:</Text> Workers must be <em>idempotent</em> (handling the same event twice results in the same state) by using unique idempotency keys inside a relational database table (e.g., <Code>transaction_id</Code> under a UNIQUE constraint).
-              </Text>
-            </VStack>
-          </Card>
-
-          <Card>
-            <VStack gap={2}>
-              <HStack gap={2} justify="between" align="center" wrap="wrap">
-                <Heading level={3}>3. Exactly-Once Delivery</Heading>
-                <Badge label="Transactions" />
-              </HStack>
-              <Text type="supporting" color="secondary" display="block">
-              Guarantees that a message is processed exactly once by using transactional coordination (like Kafka&apos;s transaction API) between producer, broker, and consumer database. This is slow and complex, but crucial for financial structures.
-              </Text>
-            </VStack>
-          </Card>
-        </VStack>
-
-      <Divider />
-
-      {/* Section 5: Distributed Consensus */}
-        <Heading level={2}>5. Distributed Consensus & Replication Log</Heading>
-        <Text as="p" display="block">
-          To avoid a single point of failure, data must be replicated across servers. But how do nodes agree on the state of data? This is solved by distributed consensus protocols like <Text weight="semibold">Raft</Text> or <Text weight="semibold">Paxos</Text>.
-        </Text>
-        <Text as="p" display="block">
-          In Raft, one node is elected as the <Text weight="semibold">Leader</Text>, and all client writes go directly to it. The Leader appends the command to its log and broadcasts it to <Text weight="semibold">Follower</Text> nodes. Once a majority (quorum) of followers acknowledge the write, the Leader commits it and notifies the clients.
-        </Text>
-        <Text as="p" display="block">
-          If the Leader crashes, the followers detect the missing heartbeat and elect a new leader automatically.
-        </Text>
+      <Text as="p" display="block">
+        Single-flight only deduplicates within one process. With 200 application servers you can still send 200
+        queries for the same key. Add one or more of these as traffic grows:
+      </Text>
+      <List listStyle="disc">
+        <ListItem label={<>TTL jitter, so keys written together do not expire together.</>} />
+        <ListItem
+          label={<>Early refresh: rebuild a hot key in the background shortly before it expires.</>}
+        />
+        <ListItem
+          label={<>Serve stale while revalidating: return the old value while one worker fetches a new one.</>}
+        />
+        <ListItem label={<>A short-lived distributed lock so only one server rebuilds a given key.</>} />
+      </List>
 
       <Divider />
 
-      {/* Conclusion */}
-        <Heading level={2}>Summary & Key Takeaways</Heading>
-        <List listStyle="disc">
-          <ListItem label={<>Choose <Text weight="semibold">Layer 4 Load Balancing</Text> for high packet speeds; choose <Text weight="semibold">Layer 7 Load Balancing</Text> for smart Application-routing.</>} />
-          <ListItem label={<>Mitigate <Text weight="semibold">Cache Stampede</Text> by implementing a single-flight mutex locking strategy around database calls.</>} />
-          <ListItem label={<>Leverage <Text weight="semibold">Consistent Hashing Rings</Text> when sharding relational or key-value database pools to ensure minimal keys remap during scaling events.</>} />
-          <ListItem label={<>Always design for <Text weight="semibold">At-Least-Once event streams</Text> by implementing idempotent workers on consumer clusters.</>} />
-        </List>
+      <Heading level={2} id="consistent-hashing">
+        3. Sharding and consistent hashing
+      </Heading>
+      <Text as="p" display="block">
+        When one machine can no longer hold the data or the traffic, you split the key space across several machines
+        (shards). The simplest rule is <Code>hash(key) % N</Code>, where N is the number of servers. It works until N
+        changes.
+      </Text>
+
+      <Heading level={3}>Worked example: adding a fifth cache node</Heading>
+      <Text as="p" display="block">
+        Suppose 1,000,000 keys are spread over 4 cache nodes with <Code>hash(key) % 4</Code>. You add a fifth node and
+        switch to <Code>hash(key) % 5</Code>. A key stays put only if both formulas give the same answer, which happens
+        for about 1 key in 5. Roughly 800,000 keys now map to a different node. For a cache, that means 80% of
+        lookups miss at once, and the database absorbs the difference.
+      </Text>
+      <Text as="p" display="block">
+        <Text weight="semibold">Consistent hashing</Text> avoids this. Both servers and keys are hashed onto the same
+        circular range of values (the ring). A key belongs to the first server found by walking clockwise from the
+        key&apos;s position.
+      </Text>
+
+      <CodeBlock code={RING_DIAGRAM} title="Hash ring" hasLanguageLabel={false} width="100%" size="sm" />
+
+      <Text as="p" display="block">
+        When a node joins, it takes over only the keys between itself and its counter-clockwise neighbour. When a node
+        leaves, only its keys move to the next node. With K keys and N nodes, about <Code>K/N</Code> keys move. In the
+        example above, adding the fifth node moves about 200,000 keys instead of 800,000.
+      </Text>
+      <Text as="p" display="block">
+        With only a few points on the ring, the arcs between nodes are uneven and one node can own far more keys than
+        the others. Real systems place each physical node at many positions, called{" "}
+        <Text weight="semibold">virtual nodes</Text>. Systems such as Cassandra and DynamoDB-style stores use this to
+        even out load and to spread a failed node&apos;s keys across many survivors instead of one neighbour.
+      </Text>
+
+      <ConsistentHashingSimulator />
+
+      <Divider />
+
+      <Heading level={2} id="delivery-guarantees">
+        4. Message queues and delivery guarantees
+      </Heading>
+      <Text as="p" display="block">
+        Brokers such as Kafka and RabbitMQ let services communicate without waiting on each other. Networks drop
+        packets and consumers crash, so every pipeline has to pick what happens when an acknowledgement goes missing.
+      </Text>
+
+      <VStack gap={3}>
+        <Card>
+          <VStack gap={2}>
+            <HStack gap={2} justify="between" align="center" wrap="wrap">
+              <Heading level={3}>At-most-once</Heading>
+              <Badge label="No retries" />
+            </HStack>
+            <Text type="supporting" color="secondary" display="block">
+              The message is sent once and never retried, or the consumer acknowledges it before processing. If
+              anything fails, the message is lost. This is acceptable for metrics samples or presence updates where a
+              gap is harmless.
+            </Text>
+          </VStack>
+        </Card>
+
+        <Card>
+          <VStack gap={2}>
+            <HStack gap={2} justify="between" align="center" wrap="wrap">
+              <Heading level={3}>At-least-once</Heading>
+              <Badge label="Retries + idempotency" />
+            </HStack>
+            <Text type="supporting" color="secondary" display="block">
+              The producer retries until the broker acknowledges, and the consumer acknowledges only after it has
+              finished processing. Nothing is lost, but a crash between &quot;processed&quot; and &quot;acked&quot;
+              means the same message arrives again.
+            </Text>
+            <Text type="supporting" color="secondary" display="block">
+              <Text weight="semibold">The fix:</Text> make consumers idempotent, so handling a message twice leaves the
+              same state as handling it once. A common pattern stores each event ID under a unique constraint in the
+              same transaction as the side effect.
+            </Text>
+          </VStack>
+        </Card>
+
+        <Card>
+          <VStack gap={2}>
+            <HStack gap={2} justify="between" align="center" wrap="wrap">
+              <Heading level={3}>Exactly-once (effectively once)</Heading>
+              <Badge label="Transactions" />
+            </HStack>
+            <Text type="supporting" color="secondary" display="block">
+              A network cannot guarantee a message is delivered exactly once. What systems provide is exactly-once
+              processing: duplicates may arrive, but their effect is applied once. Kafka&apos;s idempotent producers
+              and transactions give this for read-process-write pipelines that stay inside Kafka. Once the side
+              effect leaves Kafka (a database write, an email, a payment API call), you are back to at-least-once
+              plus idempotency.
+            </Text>
+          </VStack>
+        </Card>
+      </VStack>
+
+      <CodeBlock language="sql" title="Idempotent consumer" width="100%" code={IDEMPOTENT_CONSUMER} />
+
+      <Text as="p" display="block">
+        If the same event is delivered twice, the second <Code>INSERT</Code> fails, the transaction rolls back, and the
+        consumer can ack the duplicate without charging the account again.
+      </Text>
+
+      <Divider />
+
+      <Heading level={2} id="consensus-and-replication">
+        5. Consensus and the replicated log
+      </Heading>
+      <Text as="p" display="block">
+        Replicating data across servers removes the single point of failure, but creates a new question: when copies
+        disagree, which one is right? Consensus protocols such as <Text weight="semibold">Raft</Text> and{" "}
+        <Text weight="semibold">Paxos</Text> answer it by making a majority of nodes agree on an ordered log of
+        operations. etcd, Consul, and the metadata layers of many databases are built on them.
+      </Text>
+
+      <Heading level={3}>How a Raft write commits</Heading>
+      <List listStyle="decimal">
+        <ListItem label={<>Nodes elect one leader for the current term. All writes go through it.</>} />
+        <ListItem label={<>The leader appends the command to its log and sends it to the followers.</>} />
+        <ListItem
+          label={
+            <>
+              Once a majority of the cluster, counting the leader, has stored the entry, the leader marks it
+              committed.
+            </>
+          }
+        />
+        <ListItem
+          label={<>The leader applies the entry to its state machine and replies to the client.</>}
+        />
+        <ListItem label={<>Followers learn the commit index in later messages and apply the entry too.</>} />
+      </List>
+      <Text as="p" display="block">
+        Followers expect regular heartbeats from the leader. If one hears nothing before its randomized election
+        timeout, it starts an election for a new term. A candidate wins only with votes from a majority, and only if
+        its log is at least as up to date as theirs, so a new leader always has every committed entry.
+      </Text>
+      <Text as="p" display="block">
+        The majority rule sets the fault tolerance. A cluster of 2f + 1 nodes survives f failures: 3 nodes tolerate 1,
+        5 tolerate 2. Adding a fourth node to a three-node cluster does not help, because a majority of 4 is 3, so it
+        still tolerates only one failure. During a network partition, only the side with a majority can commit
+        writes. The minority side stops accepting them instead of creating a second, conflicting history.
+      </Text>
+
+      <Divider />
+
+      <Heading level={2} id="common-mistakes">
+        Common mistakes
+      </Heading>
+      <List listStyle="disc">
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Load balancing without health checks.</Text> The balancer keeps sending a share
+              of traffic to a dead server, and users see intermittent errors.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Invalidating the cache before the database write.</Text> A reader can refill
+              the cache with the old value in between. Write the database first, then delete the key.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Using the same TTL for every key.</Text> Keys loaded together expire together and
+              cause a stampede on a schedule.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Sharding with <Code>hash % N</Code> and then resizing.</Text> Most keys move at
+              once. Plan for consistent hashing, or a fixed number of logical shards mapped to machines, from the
+              start.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Trusting &quot;exactly-once&quot; across system boundaries.</Text> Assume
+              duplicates and make every consumer idempotent.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Running consensus on an even number of nodes.</Text> Four nodes cost more than
+              three and tolerate the same single failure.
+            </>
+          }
+        />
+      </List>
+
+      <Heading level={2} id="key-takeaways">
+        Key takeaways
+      </Heading>
+      <List listStyle="disc">
+        <ListItem
+          label={
+            <>
+              Use <Text weight="semibold">L4 balancing</Text> for raw throughput and non-HTTP protocols; use{" "}
+              <Text weight="semibold">L7 balancing</Text> when routing depends on the request itself.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              Pick a caching strategy by what you can afford to lose: stale reads (cache-aside), slower writes
+              (write-through), or unflushed writes (write-behind).
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              Protect hot keys from <Text weight="semibold">stampedes</Text> with request coalescing, TTL jitter, and
+              early refresh.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Consistent hashing</Text> with virtual nodes moves about <Code>K/N</Code> keys
+              when the cluster changes, instead of nearly all of them.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              Design pipelines as <Text weight="semibold">at-least-once with idempotent consumers</Text>. That is how
+              &quot;exactly-once&quot; is achieved in practice.
+            </>
+          }
+        />
+        <ListItem
+          label={
+            <>
+              <Text weight="semibold">Raft</Text> commits an entry once a majority stores it; a cluster of 2f + 1
+              nodes survives f failures.
+            </>
+          }
+        />
+      </List>
     </ArticleShell>
   );
 }

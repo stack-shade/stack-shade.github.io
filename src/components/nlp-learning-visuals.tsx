@@ -18,7 +18,7 @@ function VisualCard({ icon, title, children }: { icon: ComponentType<SVGProps<SV
       <VStack gap={4}>
         <HStack gap={2} vAlign="center">
           <Icon icon={icon} size="sm" />
-          <Heading level={4}>{title}</Heading>
+          <Heading level={3}>{title}</Heading>
         </HStack>
         {children}
       </VStack>

@@ -76,7 +76,7 @@ const DECAP_STEPS: Step[] = [
     layer: "Layer 4 · Transport",
     action: "− TCP Header",
     pdu: "Segment",
-    desc: "Segments are reordered by sequence number, missing ones are re-requested, and the stream is reassembled.",
+    desc: "Segments are reordered by sequence number, missing ones are retransmitted, and the stream is reassembled.",
   },
   {
     layer: "Layers 7–5 · Application",

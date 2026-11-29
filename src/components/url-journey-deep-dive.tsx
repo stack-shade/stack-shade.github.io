@@ -33,7 +33,7 @@ export function URLJourneyDeepDive() {
   return (
     <>
       <section>
-        <Heading level={2}>19. 🧭 A More Accurate Mental Model: A Navigation Is Not One Request</Heading>
+        <Heading level={2} id="navigation-is-many-requests">17. A navigation is not one request</Heading>
         <Text as="p" display="block">It is tempting to imagine that opening a website is simply one request from a browser to a server. A modern navigation is closer to a cascade of dependent operations: URL parsing, cache checks, DNS, local networking, routing, connection setup, TLS, HTTP, edge infrastructure, application work, and finally browser rendering.</Text>
         <Diagram code={`Navigation
 │
@@ -57,7 +57,7 @@ export function URLJourneyDeepDive() {
       </section>
 
       <section>
-        <Heading level={2}>20. 🗂️ Caches Exist at Many Layers</Heading>
+        <Heading level={2} id="caches-at-many-layers">18. Caches exist at many layers</Heading>
         <Text as="p" display="block">“The cache” is not one thing. A browser can reuse HTTP resources, DNS answers, memory-resident data, service-worker responses, and connections. Farther away, CDNs, reverse proxies, application caches, and database caches can also remove work from the path.</Text>
         <InfoCards
           minWidth={160}
@@ -73,7 +73,7 @@ export function URLJourneyDeepDive() {
       </section>
 
       <section>
-        <Heading level={2}>21. 🏠 Your Laptop Usually Reaches a Router Before the Internet</Heading>
+        <Heading level={2} id="local-router-first">19. Your laptop reaches a router before the Internet</Heading>
         <Text as="p" display="block">Your computer normally does not send an Internet packet directly to a distant web server. A typical path begins on a local link and then moves through a gateway and provider network.</Text>
         <Diagram code={`Laptop
   ↓
@@ -92,25 +92,25 @@ Server`} />
       </section>
 
       <section>
-        <Heading level={2}>22. 📦 Frame, Packet, Segment, Request — These Are Different Things</Heading>
+        <Heading level={2} id="frames-packets-segments">20. Frame, packet, segment and request are different things</Heading>
         <Text as="p" display="block">Network data is wrapped as it moves through different layers. An HTTP request is an application-level concept; the network may transport that data inside TLS records, TCP segments or QUIC packets, IP packets, and finally local Ethernet or Wi-Fi frames.</Text>
         <Diagram code={`┌──────────────────────────────────────┐
 │ Ethernet / Wi-Fi Frame               │
 │  ┌────────────────────────────────┐  │
-│  │ IP Packet                     │  │
-│  │  ┌──────────────────────────┐ │  │
-│  │  │ TCP Segment / QUIC Packet│ │  │
-│  │  │  ┌────────────────────┐  │ │  │
-│  │  │  │ TLS / HTTP data    │  │ │  │
-│  │  │  └────────────────────┘  │ │  │
-│  │  └──────────────────────────┘ │  │
+│  │ IP Packet                      │  │
+│  │  ┌──────────────────────────┐  │  │
+│  │  │ TCP Segment / QUIC Packet│  │  │
+│  │  │  ┌────────────────────┐  │  │  │
+│  │  │  │ TLS / HTTP data    │  │  │  │
+│  │  │  └────────────────────┘  │  │  │
+│  │  └──────────────────────────┘  │  │
 │  └────────────────────────────────┘  │
 └──────────────────────────────────────┘`} />
         <Text as="p" display="block">Keeping these terms separate makes packet captures, browser DevTools, and networking documentation much easier to understand.</Text>
       </section>
 
       <section>
-        <Heading level={2}>23. 🌍 How Does the Internet Know Where to Send the Packet?</Heading>
+        <Heading level={2} id="internet-routing">21. How the Internet knows where to send a packet</Heading>
         <Text as="p" display="block">Routers use routing information to choose a next hop. The Internet is not one network; it is a collection of interconnected networks called autonomous systems. Between those networks, BGP is a fundamental routing protocol.</Text>
         <Diagram code={`Your device
    ↓
@@ -129,7 +129,7 @@ CDN / origin`} />
       </section>
 
       <section>
-        <Heading level={2}>24. 🧩 NAT Means Your Private IP Is Not Usually the Public Endpoint</Heading>
+        <Heading level={2} id="nat">22. NAT: your private IP is not the public endpoint</Heading>
         <Text as="p" display="block">A laptop on a typical IPv4 home or campus network might have a private address such as <Code>192.168.1.20</Code>. The router can translate connections to a public address using Network Address Translation.</Text>
         <Diagram code={`Laptop
 192.168.1.20:53000
@@ -143,7 +143,7 @@ Web server :443`} />
       </section>
 
       <section>
-        <Heading level={2}>25. 🔢 IP Addresses Still Need Ports</Heading>
+        <Heading level={2} id="ports">23. IP addresses still need ports</Heading>
         <Text as="p" display="block">An IP address identifies a network endpoint, but a host can run many services. Ports help the transport layer deliver traffic to the intended service.</Text>
         <Grid columns={{ minWidth: 120 }} gap={2} className="not-prose my-6">
           {[
@@ -164,7 +164,7 @@ Web server :443`} />
       </section>
 
       <section>
-        <Heading level={2}>26. 🔐 TLS Is More Than “Encryption”</Heading>
+        <Heading level={2} id="tls-beyond-encryption">24. TLS is more than encryption</Heading>
         <Text as="p" display="block">TLS provides several important properties. It protects application data from straightforward network observation, detects tampering with protected data, and gives the browser a way to authenticate the server through certificates and its trust model.</Text>
         <InfoCards
           minWidth={180}
@@ -178,7 +178,7 @@ Web server :443`} />
       </section>
 
       <section>
-        <Heading level={2}>27. 🔀 Redirects Can Add Another Entire Request</Heading>
+        <Heading level={2} id="redirects">25. Redirects can add another full request</Heading>
         <Text as="p" display="block">The URL you enter does not have to be the final resource URL. A server can return a redirect and tell the browser where to continue.</Text>
         <Diagram code={`http://example.com
       ↓
@@ -191,7 +191,7 @@ https://example.com
       </section>
 
       <section>
-        <Heading level={2}>28. 📦 Compression Makes the Network Carry Fewer Bytes</Heading>
+        <Heading level={2} id="compression">26. Compression makes the network carry fewer bytes</Heading>
         <Text as="p" display="block">Text-heavy resources such as HTML, CSS, JavaScript, JSON, and SVG often benefit from HTTP content compression. The server sends a compressed representation and the browser decompresses it before using the content.</Text>
         <Diagram code={`Original HTML
       ↓
@@ -208,7 +208,7 @@ Decompression`} />
       </section>
 
       <section>
-        <Heading level={2}>29. 🛡️ The Browser Enforces Security Boundaries After the Response Arrives</Heading>
+        <Heading level={2} id="browser-security-boundaries">27. The browser enforces security boundaries after the response arrives</Heading>
         <Text as="p" display="block">Security is not finished when TLS succeeds. Browsers enforce policies around origins, cookies, scripts, embedded resources, and cross-origin requests.</Text>
         <InfoCards
           minWidth={160}
@@ -223,7 +223,7 @@ Decompression`} />
       </section>
 
       <section>
-        <Heading level={2}>30. 🍪 Cookies Turn Stateless HTTP Into Stateful Experiences</Heading>
+        <Heading level={2} id="cookies">28. Cookies make stateless HTTP feel stateful</Heading>
         <Text as="p" display="block">HTTP requests are individually understandable, but applications often need to associate many requests with the same browser session. Cookies are one common mechanism.</Text>
         <Diagram code={`Server
   ↓
@@ -240,7 +240,7 @@ Server identifies session`} />
       </section>
 
       <section>
-        <Heading level={2}>31. 🏗️ Server-Side Rendering and Client-Side Rendering Change Where Work Happens</Heading>
+        <Heading level={2} id="ssr-vs-csr">29. Server-side and client-side rendering move work around</Heading>
         <Text as="p" display="block">A website does not have to generate all UI in the same place. With server-side rendering, the server can produce useful HTML before the browser executes the application&apos;s JavaScript. With client-side rendering, the browser can receive a smaller shell and construct more of the interface after JavaScript and API data arrive.</Text>
         <Diagram code={`Server-side rendering
 Browser → Server → HTML → Browser
@@ -254,7 +254,7 @@ Server-rendered content + client interactivity + API requests`} />
       </section>
 
       <section>
-        <Heading level={2}>32. 🛰️ WebSockets Can Keep the Conversation Open</Heading>
+        <Heading level={2} id="websockets">30. WebSockets keep the conversation open</Heading>
         <Text as="p" display="block">A normal page navigation is request/response oriented. Real-time applications such as chats, collaborative editors, and some dashboards may establish a persistent WebSocket connection so both sides can exchange messages over time.</Text>
         <Diagram code={`Initial page
    ↓
@@ -269,7 +269,7 @@ Server`} />
       </section>
 
       <section>
-        <Heading level={2}>33. 🔍 Read the DevTools Waterfall Like an Engineer</Heading>
+        <Heading level={2} id="devtools-waterfall">31. Reading the DevTools waterfall</Heading>
         <Text as="p" display="block">The Network panel is one of the best tools for turning this entire theory into something observable. Reload with DevTools open and inspect the first document request, then inspect its Timing, Headers, Initiator, and Response.</Text>
         <Diagram code={`DNS       ███
 Connect      ███
@@ -292,7 +292,7 @@ Render                      ████`} />
       </section>
 
       <section>
-        <Heading level={2}>34. 🧪 Investigate the Journey Yourself</Heading>
+        <Heading level={2} id="investigate-yourself">32. Investigate the journey yourself</Heading>
         <Text as="p" display="block">You can observe different layers with different tools. No single command shows the entire journey.</Text>
         <Diagram language="bash" code={`# DNS
 dig example.com
@@ -312,7 +312,7 @@ tracert example.com`} />
       </section>
 
       <section>
-        <Heading level={2}>35. 🧯 Use the Stack as a Debugging Checklist</Heading>
+        <Heading level={2} id="debugging-checklist">33. Use the stack as a debugging checklist</Heading>
         <Text as="p" display="block">When a website is slow or broken, stop saying “the Internet is slow” and locate the layer where the pipeline stops.</Text>
         <Grid columns={{ minWidth: 180 }} gap={2} className="not-prose my-6">
           {[
@@ -332,7 +332,7 @@ tracert example.com`} />
       </section>
 
       <section>
-        <Heading level={2}>36. 🧠 The Bigger Lesson: A Webpage Is a Distributed System Meeting a Browser Runtime</Heading>
+        <Heading level={2} id="bigger-lesson">34. The bigger lesson: a webpage is a distributed system meeting a browser runtime</Heading>
         <Text as="p" display="block">The visible page is only the final layer. Underneath it are naming systems, routers, transport protocols, cryptography, CDNs, proxies, load balancers, application code, caches, databases, APIs, JavaScript engines, layout systems, and graphics pipelines.</Text>
         <Diagram code={`                    🖥️ Pixels
                        ▲
