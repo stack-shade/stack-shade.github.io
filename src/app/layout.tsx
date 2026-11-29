@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Poppins } from "next/font/google";
 import Script from "next/script";
+// globals.css must load first: it declares the cascade-layer order.
 import "./globals.css";
-import { StudyDeskProvider } from "@/components/study-desk-provider";
-import { StudyDeskGlobal } from "@/components/study-desk-global";
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { Providers } from "./providers";
+import { SiteShell } from "@/components/site-shell";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://stack-shade.github.io"),
@@ -24,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | StackShade",
   },
   description:
-    "A technical learning library for DSA, system design, backend engineering, DevOps, networking, AI and NLP. Learn from deep explanations, interactive artifacts, practice and projects.",
+    "Visual explanations of networking, system design, backend engineering, DevOps and AI, from the StackShade YouTube channel.",
   keywords: [
     "computer science",
     "DSA",
@@ -76,14 +64,11 @@ export default function RootLayout({
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site index" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM-readable detailed site index" />
-        <link rel="alternate" type="text/plain" href="/llms-cybersecurity.txt" title="LLM-readable cybersecurity course index" />
         <Script id="stackshade-theme-init" strategy="beforeInteractive">
-          {`try{const s=localStorage.getItem("stackshade-theme");const d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}`}
+          {`try{const s=localStorage.getItem("stackshade-theme");const d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.classList.toggle("dark",d)}catch(e){}`}
         </Script>
       </head>
-      <body
-        className={`${poppins.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -107,10 +92,9 @@ export default function RootLayout({
             }),
           }}
         />
-        <StudyDeskProvider>
-          {children}
-          <StudyDeskGlobal />
-        </StudyDeskProvider>
+        <Providers>
+          <SiteShell>{children}</SiteShell>
+        </Providers>
         <Script
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1828915420581549"
           strategy="afterInteractive"

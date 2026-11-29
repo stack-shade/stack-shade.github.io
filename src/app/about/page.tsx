@@ -1,9 +1,14 @@
-import React from "react";
-import Image from "next/image";
+import { AppIcon } from "@/components/app-icon";
 import { Metadata } from "next";
-import { buttonVariants } from "@/components/ui/button";
-import { ArrowLeft, Globe, Github, Youtube } from "lucide-react";
-import Link from "next/link";
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Button } from "@astryxdesign/core/Button";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Link } from "@astryxdesign/core/Link";
+import { PageColumn } from "@/components/site-shell";
+import { CHANNEL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About — StackShade",
@@ -17,107 +22,97 @@ export const metadata: Metadata = {
   },
 };
 
+const FOCUS_AREAS = [
+  "Data Structures & Algorithm patterns",
+  "System Design & Architecture",
+  "Backend Engineering & Infrastructure",
+  "Next.js, AI Engineering, and modern web stacks",
+];
+
 export default function AboutPage() {
   return (
-    <div className="selection:bg-foreground/20 selection:text-foreground min-h-screen">
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-        <Link 
-          href="/" 
-          className="inline-flex items-center text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors group mb-10"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
-          Back to Home
-        </Link>
+    <PageColumn width={760}>
+      <VStack gap={4} as="header">
+        <Heading level={1} type="display-2">
+          About StackShade
+        </Heading>
+        <Text type="large" display="block" textWrap="pretty">
+          StackShade is a visual engineering education platform dedicated to making complex computer science topics
+          simple, intuitive, and memorable.
+        </Text>
+      </VStack>
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-8">About StackShade</h1>
-
-        <div className="space-y-8 text-muted-foreground text-sm sm:text-base leading-relaxed">
-          <p className="text-foreground text-lg sm:text-xl leading-relaxed">
-            StackShade is a visual engineering education platform dedicated to making complex computer science topics simple, intuitive, and memorable.
-          </p>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold text-foreground">Our Mission</h2>
-            <p>
-              We believe that the best way to learn engineering is by seeing it. Too many resources rely on dense text and abstract notation. StackShade replaces that with visual execution traces, interactive simulators, and structured roadmaps—so you can build real intuition for how systems work.
-            </p>
-            <p>
-              Our focus areas include:
-            </p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Data Structures & Algorithm patterns</li>
-              <li>System Design & Architecture</li>
-              <li>Backend Engineering & Infrastructure</li>
-              <li>Next.js, AI Engineering, and modern web stacks</li>
-            </ul>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold text-foreground">Meet the Creator</h2>
-            <div className="flex items-start gap-6">
-              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border border-border bg-card/30 p-1 shadow-sm">
-                <Image
-                  src="https://avatars.githubusercontent.com/u/66713844"
-                  alt="Shaswat Raj"
-                  width={512}
-                  height={512}
-                  className="h-full w-full rounded-full object-cover"
-                />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-foreground">Shaswat Raj</h3>
-                <p className="text-xs font-mono text-muted-foreground mt-1 mb-3">Software Engineer & Tech Educator</p>
-                <p className="leading-relaxed">
-                  Shaswat is a software developer and the creator of StackShade. Driven by the philosophy of <em>&ldquo;learn deeply, build practically, and explain visually,&rdquo;</em> he focuses on demystifying complex concepts in computer science, system design, and AI engineering for developers worldwide.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold text-foreground">Connect</h2>
-            <div className="flex flex-wrap gap-4">
-              <a 
-                href="https://sh20raj.github.io/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "secondary", size: "sm", className: "rounded-lg text-xs font-semibold cursor-pointer transition-all duration-300 hover:scale-[1.02] flex items-center" })}
-              >
-                <Globe className="w-3.5 h-3.5 text-muted-foreground mr-1.5" />
-                Portfolio
-                <ArrowLeft className="w-3 h-3 text-muted-foreground ml-1 rotate-180" />
-              </a>
-              <a 
-                href="https://github.com/sh20raj/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "secondary", size: "sm", className: "rounded-lg text-xs font-semibold cursor-pointer transition-all duration-300 hover:scale-[1.02] flex items-center" })}
-              >
-                <Github className="w-3.5 h-3.5 text-muted-foreground mr-1.5" />
-                GitHub
-                <ArrowLeft className="w-3 h-3 text-muted-foreground ml-1 rotate-180" />
-              </a>
-              <a 
-                href="https://www.youtube.com/@StackShade" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "secondary", size: "sm", className: "rounded-lg text-xs font-semibold cursor-pointer transition-all duration-300 hover:scale-[1.02] flex items-center" })}
-              >
-                <Youtube className="w-3.5 h-3.5 text-muted-foreground mr-1.5" />
-                YouTube
-                <ArrowLeft className="w-3 h-3 text-muted-foreground ml-1 rotate-180" />
-              </a>
-            </div>
-          </section>
-        </div>
-
-        <div className="mt-12">
-          <Link href="/" className={buttonVariants({ variant: "outline", className: "cursor-pointer" })}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
+      <VStack gap={3} as="section">
+        <Heading level={2}>Our Mission</Heading>
+        <Text color="secondary" display="block">
+          We believe that the best way to learn engineering is by seeing it. Too many resources rely on dense text and
+          abstract notation. StackShade replaces that with visual execution traces, interactive simulators, and
+          structured roadmaps, so you can build real intuition for how systems work.
+        </Text>
+        <Text color="secondary" display="block">
+          Our focus areas include:
+        </Text>
+        <List listStyle="disc" density="compact">
+          {FOCUS_AREAS.map((area) => (
+            <ListItem key={area} label={area} />
+          ))}
+        </List>
+        <Text color="secondary" display="block">
+          Structured, multi-week learning paths live in{" "}
+          <Link href="https://stack-shade.github.io/courses/" isExternalLink>
+            StackShade Courses
           </Link>
-        </div>
-      </main>
-    </div>
+          ; see every related project on the <Link href="/projects">Projects page</Link>.
+        </Text>
+      </VStack>
+
+      <VStack gap={3} as="section">
+        <Heading level={2}>Meet the Creator</Heading>
+        <HStack gap={5} align="start">
+          <Avatar src="https://avatars.githubusercontent.com/u/66713844" name="Shaswat Raj" size={96} tooltip={false} />
+          <VStack gap={2}>
+            <Heading level={3}>Shaswat Raj</Heading>
+            <Text type="code" color="secondary">
+              Software Engineer & Tech Educator
+            </Text>
+            <Text color="secondary" display="block">
+              Shaswat is a software developer and the creator of StackShade. Driven by the philosophy of{" "}
+              <em>&ldquo;learn deeply, build practically, and explain visually,&rdquo;</em> he focuses on demystifying
+              complex concepts in computer science, system design, and AI engineering for developers worldwide.
+            </Text>
+          </VStack>
+        </HStack>
+      </VStack>
+
+      <VStack gap={3} as="section">
+        <Heading level={2}>Connect</Heading>
+        <HStack gap={2} wrap="wrap">
+          <Button
+            label="Portfolio"
+            size="sm"
+            icon={<AppIcon name="Globe" size="sm" />}
+            href="https://sh20raj.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+          <Button
+            label="GitHub"
+            size="sm"
+            icon={<AppIcon name="Github" size="sm" />}
+            href="https://github.com/sh20raj/"
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+          <Button
+            label="YouTube"
+            size="sm"
+            icon={<AppIcon name="Youtube" size="sm" />}
+            href={CHANNEL.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+        </HStack>
+      </VStack>
+    </PageColumn>
   );
 }

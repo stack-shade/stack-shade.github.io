@@ -2,8 +2,13 @@
 
 import React, { useState } from "react";
 import { Layers, MousePointerClick, Network, Cable, Box } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 interface LayerInfo {
   number: number;
@@ -109,25 +114,28 @@ export function OSILayerExplorer() {
   const layer = LAYERS.find((l) => l.number === selected)!;
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <Layers className="w-5 h-5 text-foreground" />
-          Interactive OSI Layer Explorer
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm flex items-center gap-1.5">
-          <MousePointerClick className="w-4 h-4" />
-          Click any layer to reveal its protocols, devices, PDU and a real-world analogy.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid md:grid-cols-5 gap-6">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={5}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={Layers} size="md" />
+            <Heading level={3}>Interactive OSI Layer Explorer</Heading>
+          </HStack>
+          <HStack gap={1.5} vAlign="center">
+            <Icon icon={MousePointerClick} size="sm" color="secondary" />
+            <Text type="supporting" color="secondary">Click any layer to reveal its protocols, devices, PDU and a real-world analogy.</Text>
+          </HStack>
+        </VStack>
+
+        <Grid columns={{ minWidth: 260 }} gap={6} align="start">
           {/* Layer Stack */}
-          <div className="md:col-span-2 flex flex-col-reverse gap-1.5">
-            {LAYERS.slice().reverse().map((l) => (
+          <VStack gap={1.5}>
+            {LAYERS.map((l) => (
               <button
                 key={l.number}
+                type="button"
                 onClick={() => setSelected(l.number)}
+                aria-pressed={selected === l.number}
                 className={`flex items-center justify-between border rounded-lg px-3 py-2.5 text-left transition-all duration-300 cursor-pointer ${
                   selected === l.number
                     ? "bg-foreground text-background border-foreground scale-[1.02] shadow-sm"
@@ -142,81 +150,71 @@ export function OSILayerExplorer() {
                   >
                     {l.number}
                   </span>
-                  <span className="font-bold text-sm">{l.name}</span>
+                  <Text size="sm" weight="bold" color="inherit">{l.name}</Text>
                 </span>
-                <Badge
-                  variant="outline"
-                  className={`text-[10px] font-mono ${
-                    selected === l.number ? "border-background/40 text-background" : ""
-                  }`}
-                >
-                  {l.pdu}
-                </Badge>
+                <Text type="code" size="2xs" color={selected === l.number ? "inherit" : "secondary"}>{l.pdu}</Text>
               </button>
             ))}
-          </div>
+          </VStack>
 
           {/* Detail Panel */}
-          <div className="md:col-span-3 border border-border rounded-xl p-5 bg-background/30 space-y-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Badge className="font-mono text-[10px]">Layer {layer.number}</Badge>
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  PDU: {layer.pdu}
-                </Badge>
-              </div>
-              <h4 className="text-lg font-black text-foreground">
-                {layer.name} Layer
-              </h4>
-              <p className="text-xs text-muted-foreground italic">{layer.tagline}</p>
-            </div>
+          <Card padding={5} variant="muted">
+            <VStack gap={4}>
+              <VStack gap={1}>
+                <HStack gap={2} vAlign="center">
+                  <Token size="sm" color="blue" label={`Layer ${layer.number}`} />
+                  <Token size="sm" label={`PDU: ${layer.pdu}`} />
+                </HStack>
+                <Heading level={4}>{layer.name} Layer</Heading>
+                <Text type="supporting" color="secondary">{layer.tagline}</Text>
+              </VStack>
 
-            <p className="text-sm text-muted-foreground leading-relaxed">{layer.description}</p>
+              <Text as="p" display="block" color="secondary">{layer.description}</Text>
 
-            <div className="space-y-3">
-              <div>
-                <h5 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5 flex items-center gap-1.5">
-                  <Network className="w-3.5 h-3.5" /> Protocols
-                </h5>
-                <div className="flex flex-wrap gap-1.5">
+              <VStack gap={1.5}>
+                <HStack gap={1.5} vAlign="center">
+                  <Icon icon={Network} size="sm" color="secondary" />
+                  <Text type="label" weight="semibold" color="secondary">Protocols</Text>
+                </HStack>
+                <HStack gap={1.5} wrap="wrap">
                   {layer.protocols.map((p) => (
-                    <Badge key={p} variant="secondary" className="font-mono text-[10px]">
-                      {p}
-                    </Badge>
+                    <Token key={p} size="sm" label={p} />
                   ))}
-                </div>
-              </div>
+                </HStack>
+              </VStack>
 
-              <div>
-                <h5 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5 flex items-center gap-1.5">
-                  <Cable className="w-3.5 h-3.5" /> Devices
-                </h5>
-                <div className="flex flex-wrap gap-1.5">
+              <VStack gap={1.5}>
+                <HStack gap={1.5} vAlign="center">
+                  <Icon icon={Cable} size="sm" color="secondary" />
+                  <Text type="label" weight="semibold" color="secondary">Devices</Text>
+                </HStack>
+                <HStack gap={1.5} wrap="wrap">
                   {layer.devices.map((d) => (
-                    <Badge key={d} variant="outline" className="font-mono text-[10px]">
-                      {d}
-                    </Badge>
+                    <Token key={d} size="sm" color="gray" label={d} />
                   ))}
-                </div>
-              </div>
+                </HStack>
+              </VStack>
 
-              <div className="border border-border/70 rounded-lg p-3 bg-muted/10">
-                <h5 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                  Real-World Analogy
-                </h5>
-                <p className="text-xs text-muted-foreground leading-relaxed">{layer.analogy}</p>
-              </div>
+              <Card padding={3}>
+                <VStack gap={1}>
+                  <Text type="label" weight="semibold" color="secondary">Real-World Analogy</Text>
+                  <Text type="supporting" color="secondary">{layer.analogy}</Text>
+                </VStack>
+              </Card>
 
-              <div className="border border-border/70 rounded-lg p-3 bg-muted/10">
-                <h5 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1 flex items-center gap-1.5">
-                  <Box className="w-3.5 h-3.5" /> In Practice
-                </h5>
-                <p className="text-xs text-muted-foreground leading-relaxed">{layer.examples}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </CardContent>
+              <Card padding={3}>
+                <VStack gap={1}>
+                  <HStack gap={1.5} vAlign="center">
+                    <Icon icon={Box} size="sm" color="secondary" />
+                    <Text type="label" weight="semibold" color="secondary">In Practice</Text>
+                  </HStack>
+                  <Text type="supporting" color="secondary">{layer.examples}</Text>
+                </VStack>
+              </Card>
+            </VStack>
+          </Card>
+        </Grid>
+      </VStack>
     </Card>
   );
 }

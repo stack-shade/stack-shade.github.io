@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { AppIcon } from "@/components/app-icon";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { PageColumn } from "@/components/site-shell";
 import { ContentBrowser, type BrowseItem } from "@/components/content-browser";
-import { LibraryFrame } from "@/components/library-frame";
 import { EXPLAINER_IDEAS } from "@/lib/explainers";
-import { ARTICLES } from "@/lib/articles";
-import { Badge } from "@/components/ui/badge";
-import { Layers3, PlayCircle, Shapes } from "lucide-react";
-import Link from "next/link";
+import { sortedArticles } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "Explainers — StackShade",
@@ -31,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const published: BrowseItem[] = ARTICLES.map((article) => ({
+const published: BrowseItem[] = sortedArticles().map((article) => ({
   id: "article-" + article.slug,
   title: article.title,
   description: article.description,
@@ -43,6 +47,7 @@ const published: BrowseItem[] = ARTICLES.map((article) => ({
   status: "published",
   href: "/blog/" + article.slug,
   date: article.date,
+  displayDate: article.displayDate,
   featured: article.featured,
 }));
 
@@ -60,79 +65,89 @@ const backlog: BrowseItem[] = EXPLAINER_IDEAS.map((idea) => ({
   artifact: idea.artifact,
 }));
 
-const items = [...published, ...backlog];
+// Ideas first: this shelf is about what is coming next.
+const items = [...backlog, ...published];
+
+const PRINCIPLES = [
+  {
+    icon: "PlayCircle" as const,
+    title: "Video-ready",
+    body: "Hooks, timings and playlists are part of the content model.",
+  },
+  {
+    icon: "Shapes" as const,
+    title: "Visual by default",
+    body: "Prefer diagrams, traces, simulators and artifacts over walls of prose.",
+  },
+  {
+    icon: "Layers" as const,
+    title: "Scalable taxonomy",
+    body: "Tags, formats and playlists keep a large library navigable.",
+  },
+];
 
 export default function ExplainersPage() {
   return (
-    <LibraryFrame>
-      <main className="ss-shell py-10 sm:py-14 lg:py-16">
-        <section className="border-b border-border pb-10 sm:pb-12">
-          <div className="flex flex-wrap items-center gap-2 mb-5">
-            <Badge variant="outline" className="text-[9px] uppercase tracking-wider">
-              The unstructured shelf
-            </Badge>
-            <span className="text-xs text-muted-foreground">
-              {EXPLAINER_IDEAS.length} ready-to-record ideas
-            </span>
-          </div>
+    <PageColumn>
+      <VStack gap={4} as="header" maxWidth={820}>
+        <Text type="label" color="secondary">
+          The unstructured shelf · {EXPLAINER_IDEAS.length} ready-to-record ideas
+        </Text>
+        <Heading level={1} type="display-2" textWrap="balance">
+          Explainers, experiments and engineering rabbit holes.
+        </Heading>
+        <Text type="large" color="secondary" display="block" textWrap="pretty">
+          A fast-moving shelf for short videos, deep visual guides, interactive artifacts and presentation-ready topics.
+          Everything stays searchable without forcing it into a rigid course.
+        </Text>
+      </VStack>
 
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,.5fr)] lg:items-end">
-            <div>
-              <h1 className="max-w-5xl text-4xl font-black tracking-[-0.05em] leading-[0.98] sm:text-5xl md:text-6xl">
-                Explainers, experiments & engineering rabbit holes.
-              </h1>
-              <p className="mt-5 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
-                A fast-moving shelf for short videos, deep visual guides, interactive artifacts and presentation-ready topics.
-                Everything stays searchable without forcing it into a rigid course.
-              </p>
-            </div>
+      <Grid columns={{ minWidth: 240, max: 3 }} gap={4}>
+        {PRINCIPLES.map((item) => (
+          <Card key={item.title} padding={5} variant="muted">
+            <VStack gap={2}>
+              <AppIcon name={item.icon} size="md" />
+              <Heading level={3}>{item.title}</Heading>
+              <Text type="supporting" color="secondary">
+                {item.body}
+              </Text>
+            </VStack>
+          </Card>
+        ))}
+      </Grid>
 
-            <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-2xl border border-border bg-card/20 p-4">
-                <PlayCircle className="h-5 w-5" />
-                <p className="mt-3 text-sm font-bold">Video-ready</p>
-                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">Hooks, timings and playlists are part of the content model.</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card/20 p-4">
-                <Shapes className="h-5 w-5" />
-                <p className="mt-3 text-sm font-bold">Visual by default</p>
-                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">Prefer diagrams, traces, simulators and artifacts over walls of prose.</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card/20 p-4">
-                <Layers3 className="h-5 w-5" />
-                <p className="mt-3 text-sm font-bold">Scalable taxonomy</p>
-                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">Tags, formats and playlists keep a large library navigable.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+      <VStack gap={4} as="section" aria-labelledby="shelf-heading">
+        <VStack gap={1}>
+          <Heading level={2} id="shelf-heading">
+            Browse the shelf
+          </Heading>
+          <Text color="secondary">
+            Published articles and future video ideas live in one index. Filter by status, topic, playlist or tag.
+          </Text>
+        </VStack>
+        <ContentBrowser
+          items={items}
+          pageSize={9}
+          searchLabel="Search explainers"
+          emptyLabel="Try a broader search or reset the topic filter."
+        />
+      </VStack>
 
-        <div className="mt-10">
-          <ContentBrowser
-            items={items}
-            pageSize={9}
-            eyebrow="Explainer library"
-            title="Browse the shelf."
-            description="Search by status, topic, playlist, tag, format, or length. Published articles and future video ideas live in one index."
-            emptyLabel="Try a broader search or reset the topic cluster."
-          />
-        </div>
-
-        <section className="mt-14 border-t border-border pt-8">
-          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">Recommended workflow</p>
-              <h2 className="mt-1 text-xl font-bold">Idea → video → article → artifact</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                Publish the fastest useful explanation first, then deepen the same mental model into durable reading and an inspectable artifact.
-              </p>
-            </div>
-            <Link href="/blog" className="inline-flex shrink-0 items-center text-sm font-semibold hover:underline">
-              Browse the journal
-            </Link>
-          </div>
-        </section>
-      </main>
-    </LibraryFrame>
+      <Card padding={6}>
+        <HStack gap={4} align="center" justify="between" wrap="wrap">
+          <VStack gap={1} maxWidth={640}>
+            <Text type="label" color="secondary">
+              Recommended workflow
+            </Text>
+            <Heading level={2}>Idea, video, article, artifact</Heading>
+            <Text color="secondary">
+              Publish the fastest useful explanation first, then deepen the same mental model into durable reading and an
+              inspectable artifact.
+            </Text>
+          </VStack>
+          <Button label="Browse the journal" variant="secondary" href="/blog" />
+        </HStack>
+      </Card>
+    </PageColumn>
   );
 }

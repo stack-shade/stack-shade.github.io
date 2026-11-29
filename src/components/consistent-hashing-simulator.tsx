@@ -1,10 +1,33 @@
 'use client';
 
 import React, { useState } from "react";
-import { Plus, Trash2, Database, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Plus, Database, RefreshCw } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Table, type TableColumn } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
+
+type KeyRow = { id: string; name: string; angle: number; target: string };
+
+const KEY_COLUMNS: TableColumn<KeyRow>[] = [
+  {
+    key: "name",
+    header: "Data Key",
+    renderCell: (row) => (
+      <HStack gap={1} vAlign="center" wrap="wrap">
+        <Text size="sm" weight="semibold">{row.name}</Text>
+        <Text type="code" size="2xs" color="secondary">({row.id.toUpperCase()})</Text>
+      </HStack>
+    ),
+  },
+  { key: "angle", header: "Angle", renderCell: (row) => <Text type="code" size="xsm" color="secondary">{row.angle}°</Text> },
+  { key: "target", header: "Target Server", align: "end", renderCell: (row) => <Text type="code" size="xsm" weight="bold">Node {row.target}</Text> },
+];
 
 interface ServerNode {
   id: string;
@@ -82,50 +105,37 @@ export function ConsistentHashingSimulator() {
     return target || sorted[0];
   };
 
+  const keyRows: KeyRow[] = keys.map((key) => ({ ...key, target: getAssignedServer(key.angle).id || "None" }));
+
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <Database className="w-5 h-5 text-foreground" />
-          Interactive Consistent Hashing Ring
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm">
-          Add/remove servers or add keys to see how keys are routed clockwise to the nearest server node. Notice how scaling only relocates adjacent keys.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={6}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={Database} size="md" />
+            <Heading level={3}>Interactive Consistent Hashing Ring</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">
+            Add/remove servers or add keys to see how keys are routed clockwise to the nearest server node. Notice how scaling only relocates adjacent keys.
+          </Text>
+        </VStack>
+
         {/* Controls */}
-        <div className="flex flex-wrap gap-3">
-          <Button 
-            onClick={addKey}
-            className="flex-1 min-w-[120px] font-bold cursor-pointer transition-all duration-300 hover:scale-[1.01]"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add Data Key
-          </Button>
-          <Button 
-            variant="secondary"
+        <HStack gap={3} wrap="wrap">
+          <Button label="Add Data Key" variant="primary" icon={<Icon icon={Plus} size="sm" />} onClick={addKey} />
+          <Button
+            label="Add Server Node"
+            icon={<Icon icon={Plus} size="sm" />}
             onClick={addServer}
-            disabled={addedNodeCount >= nodeList.length}
-            className="flex-1 min-w-[120px] font-semibold cursor-pointer transition-all duration-300 hover:scale-[1.01]"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add Server Node
-          </Button>
-          <Button 
-            variant="ghost"
-            onClick={resetAll}
-            className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <RefreshCw className="w-3 h-3 mr-1" />
-            Reset Ring
-          </Button>
-        </div>
+            isDisabled={addedNodeCount >= nodeList.length}
+          />
+          <Button label="Reset Ring" variant="ghost" icon={<Icon icon={RefreshCw} size="sm" />} onClick={resetAll} />
+        </HStack>
 
         {/* Visual Hash Ring and Grid */}
-        <div className="grid md:grid-cols-2 gap-6 pt-2 items-center">
+        <Grid columns={{ minWidth: 280 }} gap={6} align="center">
           {/* SVG ring */}
-          <div className="flex justify-center border border-border/40 rounded-xl p-4 bg-background/20 relative aspect-square w-full max-w-[320px] mx-auto">
+          <div className="flex justify-center border border-border rounded-xl p-4 bg-muted/40 relative aspect-square w-full max-w-[320px] mx-auto">
             <svg viewBox="0 0 300 300" className="w-full h-full text-foreground fill-none stroke-current" strokeWidth="1.5">
               <circle cx="150" cy="150" r="100" strokeDasharray="3 3" className="stroke-muted-foreground/30" />
               
@@ -200,64 +210,36 @@ export function ConsistentHashingSimulator() {
                 );
               })}
             </svg>
-            <div className="absolute bottom-2 left-2 text-[10px] text-muted-foreground/60 font-mono">
-              traversal: clockwise ↻
+            <div className="absolute bottom-2 left-2">
+              <Text type="code" size="2xs" color="secondary">traversal: clockwise ↻</Text>
             </div>
           </div>
 
           {/* Mapping table and details */}
-          <div className="space-y-4 font-sans">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Active Ring Maps</h4>
-            
-            <div className="border border-border rounded-xl bg-background/20 max-h-56 overflow-y-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-muted/40 font-mono text-[10px] text-muted-foreground">
-                    <th className="p-2.5 text-left">Data Key</th>
-                    <th className="p-2.5 text-left">Angle</th>
-                    <th className="p-2.5 text-right">Target Server</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40 font-mono">
-                  {keys.map((key) => {
-                    const srv = getAssignedServer(key.angle);
-                    return (
-                      <tr key={key.id} className="hover:bg-muted/15">
-                        <td className="p-2.5 font-semibold text-foreground">{key.name} <span className="text-[10px] text-muted-foreground">({key.id.toUpperCase()})</span></td>
-                        <td className="p-2.5 text-muted-foreground">{key.angle}°</td>
-                        <td className="p-2.5 text-right font-bold text-foreground">Node {srv.id || "None"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          <VStack gap={4}>
+            <Text type="label" weight="semibold" color="secondary">Active Ring Maps</Text>
 
-            <div className="space-y-2">
-              <h5 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Server Cluster Nodes ({servers.length})</h5>
-              <div className="flex flex-wrap gap-2">
+            <Card padding={0}>
+              <VStack isScrollable className="max-h-56">
+                <Table<KeyRow> data={keyRows} columns={KEY_COLUMNS} idKey="id" density="compact" hasHover />
+              </VStack>
+            </Card>
+
+            <VStack gap={2}>
+              <Text type="label" weight="semibold" color="secondary">Server Cluster Nodes ({servers.length})</Text>
+              <HStack gap={2} wrap="wrap">
                 {servers.map((srv) => (
-                  <Badge 
-                    key={srv.id} 
-                    variant="secondary" 
-                    className="flex items-center gap-1.5 py-1 px-2.5 border border-border"
-                  >
-                    <span className="font-bold">Node {srv.id}</span>
-                    <span className="text-[10px] text-muted-foreground font-mono">({srv.angle}°)</span>
-                    <button 
-                      onClick={() => removeServer(srv.id)} 
-                      disabled={servers.length <= 1}
-                      className="text-muted-foreground hover:text-destructive hover:scale-105 transition-all focus:outline-none cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </Badge>
+                  <Token
+                    key={srv.id}
+                    label={`Node ${srv.id} (${srv.angle}°)`}
+                    onRemove={servers.length > 1 ? () => removeServer(srv.id) : undefined}
+                  />
                 ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </CardContent>
+              </HStack>
+            </VStack>
+          </VStack>
+        </Grid>
+      </VStack>
     </Card>
   );
 }

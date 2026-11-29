@@ -1,176 +1,125 @@
 import React from "react";
-import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Token } from "@astryxdesign/core/Token";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Link } from "@astryxdesign/core/Link";
+import { Divider } from "@astryxdesign/core/Divider";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { HStack, VStack, StackItem } from "@astryxdesign/core/Stack";
 import { Article, ARTICLES, articleJsonLd } from "@/lib/articles";
 import ExcalidrawSketch from "@/components/excalidraw-sketch";
 import { ArticleActions } from "@/components/article-actions";
-import { ReadingProgress } from "@/components/reading-progress";
+import { ArticleOutline } from "@/components/article-outline";
 
 interface ArticleShellProps {
   article: Article;
   children: React.ReactNode;
 }
 
+function relatedArticles(article: Article) {
+  const tags = article.tags ?? [];
+  return ARTICLES.filter(
+    (item) => item.slug !== article.slug && (item.tags ?? []).some((tag) => tags.includes(tag)),
+  ).slice(0, 4);
+}
+
 export function ArticleShell({ article, children }: ArticleShellProps) {
+  const related = relatedArticles(article);
+
   return (
-    <div className="stack-blog relative overflow-hidden font-sans selection:bg-foreground/20 selection:text-foreground">
-      <ReadingProgress />
+    <VStack gap={8} maxWidth={1200} paddingInline={6} paddingBlock={10} className="mx-auto w-full">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(article)) }}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-        <div className="mb-7 flex items-center justify-between gap-3">
-          <Link
-            href="/blog"
-            className="inline-flex items-center text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground group"
-          >
-            <ArrowLeft className="mr-1.5 h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-            Back to Journal
-          </Link>
-          <span className="hidden rounded-full border border-border px-3 py-1.5 font-mono text-[9px] text-muted-foreground sm:inline-flex">
-            StackShade Journal
-          </span>
-        </div>
+      <Breadcrumbs label="Article location">
+        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/blog">Journal</BreadcrumbItem>
+        <BreadcrumbItem isCurrent>{article.category}</BreadcrumbItem>
+      </Breadcrumbs>
 
-        <article className="space-y-9 lg:space-y-11">
-          <header className="mx-auto w-full max-w-5xl">
-            <div className="min-w-0">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="border-border text-foreground text-[9px] font-semibold uppercase tracking-wider">
-                  {article.category}
-                </Badge>
-                {article.playlist && (
-                  <Link href={"/blog?playlist=" + encodeURIComponent(article.playlist)}>
-                    <Badge variant="outline" className="text-[9px] hover:border-foreground/40">
-                      Playlist · {article.playlist}
-                    </Badge>
-                  </Link>
-                )}
-              </div>
+      <VStack gap={4} as="header" maxWidth={880}>
+        <HStack gap={2} wrap="wrap">
+          <Badge label={article.category} variant="blue" />
+          {article.playlist && (
+            <Token
+              label={"Series · " + article.playlist}
+              href={"/blog?playlist=" + encodeURIComponent(article.playlist)}
+            />
+          )}
+        </HStack>
+        <Heading level={1} type="display-2" textWrap="balance">
+          {article.title}
+        </Heading>
+        <Text type="large" color="secondary" display="block" textWrap="pretty">
+          {article.description}
+        </Text>
+        <Text type="supporting" color="secondary">
+          {article.author} · <time dateTime={article.date}>{article.displayDate}</time> · {article.readTime}
+        </Text>
+        <ArticleActions title={article.title} />
+      </VStack>
 
-              <h1 className="blog-display mt-5 max-w-5xl text-4xl font-black leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-7xl">
-                {article.title}
-              </h1>
-            </div>
+      <AspectRatio ratio={16 / 7} fit="cover">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={article.banner} alt={article.bannerAlt} className="rounded-lg border border-border" />
+      </AspectRatio>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-border/70 py-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><User className="h-3.5 w-3.5" />{article.author}</span>
-              <span aria-hidden="true">·</span>
-              <time dateTime={article.date} className="inline-flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />{article.displayDate}</time>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />{article.readTime}</span>
-            </div>
-            <p className="blog-copy mt-6 text-base leading-8 text-muted-foreground">{article.description}</p>
-          </header>
+      <HStack gap={10} align="start">
+        <StackItem size="fill" className="min-w-0">
+          <VStack gap={10}>
+            <article className="ss-prose max-w-[72ch]">{children}</article>
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
+            <VStack gap={3} className="ss-no-print">
+              <Heading level={2}>Sketch the mental model</Heading>
+              <ExcalidrawSketch
+                title="Sketch the mental model"
+                subtitle="Rebuild the system from memory. The canvas is editable and opens fullscreen when you need more room."
+                labels={[article.category, ...(article.tags ?? []).slice(0, 2), "Apply"]}
+                height={360}
+              />
+            </VStack>
+          </VStack>
+        </StackItem>
+
+        <StackItem className="ss-no-print hidden w-64 shrink-0 xl:block">
+          <VStack gap={6} className="sticky top-24">
+            {article.toc && article.toc.length > 0 && (
+              <ArticleOutline items={article.toc.map((item) => ({ ...item, level: 2 }))} />
+            )}
+
             {article.tags && article.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {article.tags.map((tag) => (
-                  <Link key={tag} href={"/blog?tag=" + encodeURIComponent(tag)} className="rounded-full border border-border px-3 py-1.5 text-[10px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">
-                    #{tag}
+              <VStack gap={2}>
+                <Text type="label" weight="semibold">
+                  Topics
+                </Text>
+                <HStack gap={1} wrap="wrap">
+                  {article.tags.map((tag) => (
+                    <Token key={tag} size="sm" label={tag} href={"/blog?tag=" + encodeURIComponent(tag)} />
+                  ))}
+                </HStack>
+              </VStack>
+            )}
+
+            {related.length > 0 && (
+              <VStack gap={2}>
+                <Divider />
+                <Text type="label" weight="semibold">
+                  Keep reading
+                </Text>
+                {related.map((item) => (
+                  <Link key={item.slug} href={"/blog/" + item.slug} color="secondary" isStandalone>
+                    {item.title}
                   </Link>
                 ))}
-              </div>
+              </VStack>
             )}
-            <ArticleActions title={article.title} />
-          </div>
-
-          <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-muted/10 shadow-[0_1rem_4rem_rgba(0,0,0,.12)]">
-            <div className="aspect-[16/7] relative bg-card sm:aspect-[16/6.5]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={article.banner} alt={article.bannerAlt} className="h-full w-full object-cover" />
-            </div>
-          </div>
-
-          <div className="mt-7">
-            <ExcalidrawSketch
-              title="Sketch the mental model"
-              subtitle="Rebuild the system from memory. The canvas is editable and opens fullscreen when you need more room."
-              labels={[
-                article.category,
-                ...(article.tags ?? []).slice(0, 2),
-                "Apply",
-              ]}
-              height={360}
-            />
-          </div>
-
-          <div className={"blog-reading-layout " + (article.toc?.length ? "xl:grid-cols-[12rem_minmax(0,1fr)_18rem]" : "")}>
-            {article.toc && article.toc.length > 0 && (
-              <aside className="blog-reading-sidebar hidden xl:block">
-                <div className="blog-reading-sidebar-card sticky top-24 space-y-3">
-                  <span className="lesson-kicker">ON THIS PAGE</span>
-                  <nav aria-label="On this page" className="grid gap-1">
-                    {article.toc.map((item) => (
-                      <Link key={item.id} href={"#" + item.id} className="rounded-lg px-2 py-1.5 text-[11px] leading-5 text-muted-foreground hover:bg-muted hover:text-foreground">
-                        {item.label}
-                      </Link>
-                    ))}
-                  </nav>
-                </div>
-              </aside>
-            )}
-
-            <div className="blog-article-body min-w-0 max-w-[78ch] text-muted-foreground">
-              {children}
-            </div>
-
-            <aside className="blog-reading-sidebar hidden xl:block">
-              <div className="blog-reading-sidebar-card space-y-4">
-                <div>
-                  <span className="lesson-kicker">READING GUIDE</span>
-                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                    Start with the mental model. Inspect the visual or artifact. Then retrieve the mechanism from memory.
-                  </p>
-                </div>
-
-                <div className="border-t border-border/70 pt-3">
-                  <span className="lesson-kicker">ARTICLE META</span>
-                  <div className="mt-2 space-y-1.5 text-[11px] text-muted-foreground">
-                    <div>{article.readTime}</div>
-                    <div>{article.category}</div>
-                    {article.playlist && <div>{article.playlist}</div>}
-                  </div>
-                </div>
-
-                {article.tags && article.tags.length > 0 && (
-                  <div className="border-t border-border/70 pt-3">
-                    <span className="lesson-kicker">TOPICS</span>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {article.tags.map((tag) => (
-                        <Link key={tag} href={"/blog?tag=" + encodeURIComponent(tag)} className="rounded-full border border-border px-2 py-1 text-[9px] text-muted-foreground hover:text-foreground">
-                          #{tag}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="border-t border-border/70 pt-3">
-                  <span className="lesson-kicker">KEEP READING</span>
-                  <div className="mt-2">
-                    {ARTICLES.filter(
-                      (item) =>
-                        item.slug !== article.slug &&
-                        (item.tags ?? []).some((tag) => (article.tags ?? []).includes(tag)),
-                    )
-                      .slice(0, 4)
-                      .map((item) => (
-                        <Link key={item.slug} href={"/blog/" + item.slug} className="block border-b border-border/60 py-2.5 last:border-b-0">
-                          <span className="text-xs font-semibold leading-5 text-foreground">{item.title}</span>
-                        </Link>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </article>
-      </main>
-    </div>
+          </VStack>
+        </StackItem>
+      </HStack>
+    </VStack>
   );
 }

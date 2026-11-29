@@ -1,7 +1,10 @@
 "use client";
 
-import { Check, Link2, Printer, Share2 } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Check, Link2, Printer, Share2 } from "lucide-react";
 
 export function ArticleActions({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
@@ -20,28 +23,30 @@ export function ArticleActions({ title }: { title: string }) {
     if (navigator.share) {
       try {
         await navigator.share({ title, url: window.location.href });
-        return;
       } catch {
-        return;
+        // The reader closed the share sheet.
       }
+      return;
     }
     await copyLink();
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground" aria-label="Copy article link">
-        {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-        {copied ? "Copied" : "Copy link"}
-      </button>
-      <button type="button" onClick={share} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground" aria-label="Share article">
-        <Share2 className="h-3.5 w-3.5" />
-        Share
-      </button>
-      <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground" aria-label="Print article">
-        <Printer className="h-3.5 w-3.5" />
-        Print
-      </button>
-    </div>
+    <HStack gap={2} wrap="wrap" className="ss-no-print">
+      <Button
+        size="sm"
+        label={copied ? "Copied" : "Copy link"}
+        icon={<Icon icon={copied ? Check : Link2} size="sm" />}
+        onClick={copyLink}
+      />
+      <Button size="sm" label="Share" icon={<Icon icon={Share2} size="sm" />} onClick={share} />
+      <Button
+        size="sm"
+        variant="ghost"
+        label="Print"
+        icon={<Icon icon={Printer} size="sm" />}
+        onClick={() => window.print()}
+      />
+    </HStack>
   );
 }

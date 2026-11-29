@@ -1,258 +1,73 @@
-# Stack Shade
+# StackShade website
 
-<p align="center">
-  <strong>Learn Faster. Understand Deeper. Remember Longer. Build Like Real Engineers.</strong>
-</p>
+**Learn faster. Understand deeper. Remember longer. Build like real engineers.**
 
-<p align="center">
-  A visual-first learning platform for computer science, software engineering, and modern web development.
-</p>
+The home of the [StackShade YouTube channel](https://www.youtube.com/@StackShade): a visual-first journal of long-form explanations of networking, web protocols, system design, backend engineering, DevOps and AI, many with interactive labs.
 
-<p align="center">
-  <a href="https://stack-shade.github.io/">Website</a>
-  ·
-  <a href="https://www.youtube.com/@StackShade">YouTube</a>
-  ·
-  <a href="https://github.com/stack-shade/stack-shade.github.io">Source</a>
-  ·
-  <a href="https://sh20raj.github.io/">Creator</a>
-</p>
+[Website](https://stack-shade.github.io/) · [YouTube](https://www.youtube.com/@StackShade) · [All StackShade repos](https://github.com/stack-shade)
 
-<p align="center">
-  <a href="https://github.com/stack-shade/stack-shade.github.io/actions/workflows/deploy.yml">
-    <img src="https://github.com/stack-shade/stack-shade.github.io/actions/workflows/deploy.yml/badge.svg" alt="Build & Deploy">
-  </a>
-  <a href="https://github.com/stack-shade/stack-shade.github.io/stargazers">
-    <img src="https://img.shields.io/github/stars/stack-shade/stack-shade.github.io?style=flat&logo=github" alt="GitHub stars">
-  </a>
-  <a href="https://github.com/stack-shade/stack-shade.github.io/network/members">
-    <img src="https://img.shields.io/github/forks/stack-shade/stack-shade.github.io?style=flat&logo=github" alt="GitHub forks">
-  </a>
-  <a href="https://github.com/stack-shade/stack-shade.github.io/commits/main">
-    <img src="https://img.shields.io/github/last-commit/stack-shade/stack-shade.github.io?style=flat" alt="Last commit">
-  </a>
-</p>
+[![Build and deploy](https://github.com/stack-shade/stack-shade.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/stack-shade/stack-shade.github.io/actions/workflows/deploy.yml)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-15.3.5-000000?logo=next.js&logoColor=white" alt="Next.js 15.3.5">
-  <img src="https://img.shields.io/badge/React-19.2.7-61DAFB?logo=react&logoColor=black" alt="React 19.2.7">
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind%20CSS-4.x-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
-  <img src="https://img.shields.io/badge/Bun-1.x-FBF0DF?logo=bun&logoColor=black" alt="Bun">
-  <img src="https://img.shields.io/badge/GitHub%20Pages-deployed-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
-</p>
+## What lives here, and what does not
 
----
+| This repo | Separate repos |
+| --- | --- |
+| Home page, journal (`/blog`), explainers, projects, resources, about, contact and policy pages | Courses: [stack-shade/courses](https://github.com/stack-shade/courses), served at `/courses/` |
+| Interactive article labs (OSI explorer, TCP handshake, load balancer, consistent hashing...) | Interview patterns: [stack-shade/algoforge](https://github.com/stack-shade/algoforge), served at `/algoforge/` |
+| RSS feed, sitemap, `llms.txt` | Workshops and lab projects: see [/projects](https://stack-shade.github.io/projects) |
 
-## What is Stack Shade?
+Courses used to be built into this site. They now live only in the courses repo, which GitHub Pages serves at `https://stack-shade.github.io/courses/`. The pre-split site is kept at the git tag `archive/pre-astryx`.
 
-**Stack Shade** turns difficult engineering concepts into visual, structured learning experiences.
+## Design system
 
-The idea is simple: instead of memorizing isolated definitions, learners should be able to **see the system, trace what happens, explain why it happens, and reproduce it from memory**.
+The UI is built **only** with [Astryx](https://github.com/meta/astryx) (`@astryxdesign/core` + `@astryxdesign/theme-neutral`):
 
-The platform combines:
+- Page frame: `AppShell` + `TopNav` in [`src/components/site-shell.tsx`](src/components/site-shell.tsx).
+- Article frame: [`src/components/article-shell.tsx`](src/components/article-shell.tsx).
+- Styling: Astryx component props first, then Tailwind utilities backed by Astryx tokens. No raw hex or px values, no custom component CSS. [`src/app/globals.css`](src/app/globals.css) only sets the layer order, maps legacy utility names to Astryx tokens, and styles article prose from tokens.
+- Colours, fonts, density: change the theme, not individual pages.
 
-- Visual explanations for abstract engineering concepts
-- Pattern-based learning instead of random problem grinding
-- Active recall and Feynman-style explanations
-- Worked examples and practical debugging scenarios
-- Interactive learning experiences where useful
-- Course roadmaps that connect fundamentals to real engineering work
+Agent and contributor rules: [`AGENTS.md`](AGENTS.md). Component reference: `bun run astryx -- component <Name>`.
 
----
-
-## 📚 Learning Library
-
-### 🧠 Computer Science & Problem Solving
-- **DSA Patterns** — recurring patterns, reusable templates, mistake-driven practice, and interview preparation.
-
-### 🌐 Systems & Networking
-- **Computer Networks** — OSI/TCP-IP, encapsulation, DNS, TCP, HTTP, TLS, troubleshooting, packet analysis, and practical network tooling.
-
-### 🤖 AI & Language
-- **Natural Language Processing** — tokenization, language models, embeddings, RNNs, attention, Transformers, RAG, and evaluation.
-
-### ⚡ Modern Web Engineering
-- **Next.js Full Stack** — App Router, Server Components, rendering, caching, server actions, authentication, databases, and production deployment.
-
-### 🚀 DevOps & Engineering Practice
-- **DevOps & Git** — Git internals, Linux, CI/CD, Docker, Kubernetes, cloud infrastructure, IaC, and observability.
-
----
-
-## 🧩 The Learning Method
-
-Stack Shade is built around a repeatable learning loop:
+## Project structure
 
 ```text
-Understand
-   ↓
-Visualize
-   ↓
-Predict
-   ↓
-Explain
-   ↓
-Practice
-   ↓
-Recall
-   ↓
-Apply
+src/
+├── app/
+│   ├── page.tsx                # home
+│   ├── (blog)/blog/            # journal index, posts, RSS feed
+│   ├── explainers/  projects/  resources/  about/  contact/
+│   ├── editorial-policy/  privacy/  terms/  not-found.tsx
+│   ├── layout.tsx  providers.tsx  globals.css
+│   └── sitemap.ts  robots.ts
+├── components/                 # site shell, article shell, interactive labs
+├── lib/
+│   ├── site.ts                 # navigation, footer, project ecosystem
+│   ├── articles.ts             # original article metadata
+│   ├── imported-blogs.ts       # rewritten guide collection
+│   └── explainers.ts
+└── astryx-themes.ts            # generated by `astryx theme add`
+public/                         # icons, OG images, blog banners, llms.txt
 ```
 
-The goal is not simply finishing lessons. The goal is being able to reconstruct the idea without the lesson open.
+## Run locally
 
----
-
-## ✨ Inside a Typical Lesson
-
-| Stage | Purpose |
-| --- | --- |
-| **Mental model** | Build intuition before technical detail |
-| **Core concept** | Establish the mechanism and terminology |
-| **Causal flow** | Trace what happens step by step |
-| **Artifact** | Inspect code, packets, commands, formulas, or diagrams |
-| **Worked example** | Apply the concept to a realistic scenario |
-| **Pitfalls** | Correct common misconceptions |
-| **Active recall** | Retrieve the idea from memory |
-| **Challenge** | Teach it back or solve a new case |
-| **Compression** | Reduce the lesson to the ideas worth remembering |
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-| --- | --- |
-| Framework | **Next.js 15 + App Router** |
-| UI | **React 19** |
-| Language | **TypeScript** |
-| Styling | **Tailwind CSS 4** |
-| Components | **Base UI / shadcn ecosystem** |
-| Icons | **Lucide React** |
-| Package manager | **Bun** |
-| Static export | **Next.js output: export** |
-| Hosting | **GitHub Pages** |
-| CI/CD | **GitHub Actions** |
-
----
-
-## 🚀 Run Locally
-
-### Prerequisites
-
-Install [Bun](https://bun.sh/).
-
-### Install
+Requires [Bun](https://bun.sh/).
 
 ```bash
-git clone https://github.com/stack-shade/stack-shade.github.io.git
-cd stack-shade.github.io
 bun install
+bun run dev          # http://localhost:3000
+bun run build        # static export to out/
+bun run doctor       # Astryx checks against the build
 ```
 
-### Start development
+## Add an article
 
-```bash
-bun run dev
-```
+1. Add its metadata to `ARTICLES` in `src/lib/articles.ts`.
+2. Create `src/app/(blog)/blog/<slug>/page.tsx` that renders `<ArticleShell article={getArticle("<slug>")!}>`.
+3. Write the body as plain semantic JSX (`<h2 id>`, `<p>`, `<ul>`). Use Astryx `CodeBlock`, `Banner`, `Table` and `Collapsible` for code, callouts, tables and FAQs.
+4. Add a banner image to `public/blog/`.
 
-Open **http://localhost:3000**.
+## Deployment
 
-### Production build
-
-```bash
-bun run build
-```
-
-The static export is generated in:
-
-```text
-out/
-```
-
----
-
-## 🔄 Deployment
-
-Deployment is automated through **GitHub Actions → GitHub Pages**.
-
-Every push to `main` or `master` can trigger the workflow:
-
-1. Checkout repository
-2. Install Bun
-3. Install dependencies with the frozen lockfile
-4. Build the static Next.js site
-5. Upload the `out/` directory
-6. Deploy to GitHub Pages
-
-Workflow:
-
-[.github/workflows/deploy.yml](.github/workflows/deploy.yml)
-
----
-
-## 📁 Project Structure
-
-```text
-.
-├── src/
-│   ├── app/                  # App Router pages and routes
-│   ├── components/           # Reusable UI components
-│   └── lib/                  # Course data, lesson content, utilities
-├── public/                   # Static assets
-├── .github/
-│   └── workflows/
-│       └── deploy.yml        # GitHub Pages deployment
-├── next.config.ts            # Static export configuration
-├── package.json              # Scripts and dependencies
-└── README.md
-```
-
----
-
-## 🌐 Useful Links
-
-| Resource | Link |
-| --- | --- |
-| 🌍 Website | [stack-shade.github.io](https://stack-shade.github.io/) |
-| ▶️ YouTube | [youtube.com/@StackShade](https://www.youtube.com/@StackShade) |
-| 📝 StackShade HQ | [Notion](https://app.notion.com/p/StackShade-HQ-371cd0ed0c258079a542e0541158c51e?source=copy_link) |
-| 👤 Creator Portfolio | [sh20raj.github.io](https://sh20raj.github.io/) |
-| 💻 Repository | [stack-shade/stack-shade.github.io](https://github.com/stack-shade/stack-shade.github.io) |
-
----
-
-## 🤝 Contributing
-
-Found a bug, unclear explanation, broken lesson, or something that can be taught better?
-
-Contributions are welcome.
-
-Useful contributions include:
-
-- fixing a typo or technical mistake
-- improving an explanation
-- adding an example or lesson
-- improving UI/UX
-- fixing accessibility or performance issues
-- proposing new learning modules
-
-For larger changes, opening an issue first is recommended.
-
----
-
-## 👨‍💻 Creator
-
-Built and maintained by **[Shaswat Raj](https://github.com/SH20RAJ)**.
-
-> Complex engineering should not feel complex forever.
-
-<p align="center">
-  <a href="https://www.youtube.com/@StackShade">
-    <img src="https://img.shields.io/badge/Watch%20Stack%20Shade%20on%20YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch Stack Shade on YouTube">
-  </a>
-  <a href="https://stack-shade.github.io/">
-    <img src="https://img.shields.io/badge/Explore%20Stack%20Shade-111111?style=for-the-badge&logo=github&logoColor=white" alt="Explore Stack Shade">
-  </a>
-</p>
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): install with Bun, `next build` (static export), upload `out/`, deploy to GitHub Pages. Build output is never committed.

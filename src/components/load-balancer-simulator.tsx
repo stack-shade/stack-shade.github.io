@@ -2,9 +2,29 @@
 
 import React, { useState } from "react";
 import { Play, RotateCcw, Zap, Server, ChevronRight, Activity } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Item } from "@astryxdesign/core/Item";
+import { List } from "@astryxdesign/core/List";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
+
+type Algo = "round-robin" | "random" | "least-connections";
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <HStack gap={2} hAlign="between">
+      <Text size="xsm" color="secondary">{label}</Text>
+      <Text type="code" size="xsm" weight="semibold">{value}</Text>
+    </HStack>
+  );
+}
 
 interface ServerNode {
   id: string;
@@ -16,7 +36,7 @@ interface ServerNode {
 }
 
 export function LoadBalancerSimulator() {
-  const [algo, setAlgo] = useState<'round-robin' | 'random' | 'least-connections'>('round-robin');
+  const [algo, setAlgo] = useState<Algo>('round-robin');
   const [servers, setServers] = useState<ServerNode[]>([
     { id: "A", name: "Server Node A", activeConnections: 2, totalRequests: 0, health: 100, lastActive: false },
     { id: "B", name: "Server Node B", activeConnections: 5, totalRequests: 0, health: 98, lastActive: false },
@@ -103,145 +123,111 @@ export function LoadBalancerSimulator() {
   };
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <Activity className="w-5 h-5 text-foreground animate-pulse" />
-          Interactive Load Balancer Playground
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm">
-          Simulate how an API Gateway / Load Balancer routes traffic to target nodes using different scheduling algorithms.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={6}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={Activity} size="md" className="animate-pulse" />
+            <Heading level={3}>Interactive Load Balancer Playground</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">
+            Simulate how an API Gateway / Load Balancer routes traffic to target nodes using different scheduling algorithms.
+          </Text>
+        </VStack>
+
         {/* Algo selectors */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button 
-            variant={algo === 'round-robin' ? 'default' : 'outline'}
-            onClick={() => setAlgo('round-robin')}
-            className="flex-1 cursor-pointer transition-all duration-300 font-semibold"
-          >
-            Round Robin
-          </Button>
-          <Button 
-            variant={algo === 'least-connections' ? 'default' : 'outline'}
-            onClick={() => setAlgo('least-connections')}
-            className="flex-1 cursor-pointer transition-all duration-300 font-semibold"
-          >
-            Least Connections
-          </Button>
-          <Button 
-            variant={algo === 'random' ? 'default' : 'outline'}
-            onClick={() => setAlgo('random')}
-            className="flex-1 cursor-pointer transition-all duration-300 font-semibold"
-          >
-            Random Distribution
-          </Button>
-        </div>
+        <SegmentedControl label="Scheduling algorithm" layout="fill" value={algo} onChange={(v) => setAlgo(v as Algo)}>
+          <SegmentedControlItem value="round-robin" label="Round Robin" />
+          <SegmentedControlItem value="least-connections" label="Least Connections" />
+          <SegmentedControlItem value="random" label="Random Distribution" />
+        </SegmentedControl>
 
         {/* Simulator Grid */}
-        <div className="grid md:grid-cols-3 gap-6 pt-2">
+        <Grid columns={{ minWidth: 240 }} gap={6}>
           {/* Client Request Control */}
-          <div className="border border-border rounded-xl p-4 flex flex-col justify-between bg-background/30 gap-4">
-            <div>
-              <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2">Request Controller</h4>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Generate simulated HTTP/HTTPS traffic. Watch how requests route based on the selected policy.
-              </p>
-            </div>
-            
-            <div className="space-y-2">
-              <Button 
-                onClick={() => handleRequest(1)}
-                className="w-full font-bold cursor-pointer transition-all duration-300 hover:scale-[1.01]"
-              >
-                <Zap className="w-4 h-4 mr-1.5 fill-current" />
-                Send 1 Request
-              </Button>
-              <Button 
-                variant="secondary"
-                onClick={() => handleRequest(10)}
-                className="w-full font-semibold cursor-pointer transition-all duration-300 hover:scale-[1.01]"
-              >
-                <Play className="w-4 h-4 mr-1.5 fill-current" />
-                Flood 10 Requests
-              </Button>
-              <Button 
-                variant="ghost" 
-                onClick={resetStats}
-                className="w-full text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3 mr-1" />
-                Reset Counter
-              </Button>
-            </div>
-          </div>
+          <Card padding={4} variant="muted">
+            <VStack gap={4} vAlign="between" height="100%">
+              <VStack gap={2}>
+                <Text type="label" weight="semibold" color="secondary">Request Controller</Text>
+                <Text type="supporting" color="secondary">
+                  Generate simulated HTTP/HTTPS traffic. Watch how requests route based on the selected policy.
+                </Text>
+              </VStack>
+
+              <VStack gap={2}>
+                <Button label="Send 1 Request" variant="primary" width="100%" icon={<Icon icon={Zap} size="sm" />} onClick={() => handleRequest(1)} />
+                <Button label="Flood 10 Requests" width="100%" icon={<Icon icon={Play} size="sm" />} onClick={() => handleRequest(10)} />
+                <Button label="Reset Counter" variant="ghost" width="100%" icon={<Icon icon={RotateCcw} size="sm" />} onClick={resetStats} />
+              </VStack>
+            </VStack>
+          </Card>
 
           {/* Backend Nodes View */}
-          <div className="md:col-span-2 space-y-4">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Backend Cluster Node Pool</h4>
-            
-            <div className="grid sm:grid-cols-3 gap-4">
+          <VStack gap={4}>
+            <Text type="label" weight="semibold" color="secondary">Backend Cluster Node Pool</Text>
+
+            <Grid columns={{ minWidth: 180 }} gap={3}>
               {servers.map((srv) => (
-                <div 
+                <div
                   key={srv.id}
                   className={`border rounded-xl p-4 transition-all duration-300 ${
-                    srv.lastActive 
-                      ? "border-foreground bg-muted/20 scale-[1.03]" 
-                      : "border-border bg-background/20"
+                    srv.lastActive
+                      ? "border-foreground bg-muted scale-[1.03]"
+                      : "border-border bg-card"
                   }`}
                 >
-                  <div className="flex justify-between items-start mb-3">
-                    <Server className={`w-5 h-5 ${srv.lastActive ? 'text-foreground' : 'text-muted-foreground'}`} />
-                    <Badge variant="outline" className="text-[10px] py-0 px-1.5">
-                      Node {srv.id}
-                    </Badge>
-                  </div>
-                  <h5 className="font-bold text-sm mb-2">{srv.name}</h5>
-                  <div className="space-y-1 text-xs text-muted-foreground">
-                    <div className="flex justify-between">
-                      <span>Connections:</span>
-                      <span className="font-semibold text-foreground font-mono">{srv.activeConnections}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Requests:</span>
-                      <span className="font-semibold text-foreground font-mono">{srv.totalRequests}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Health Check:</span>
-                      <span className="font-semibold text-foreground font-mono">{srv.health}%</span>
-                    </div>
-                  </div>
+                  <VStack gap={2}>
+                    <HStack gap={2} hAlign="between" vAlign="center">
+                      <HStack gap={2} vAlign="center">
+                        <Icon icon={Server} size="md" color={srv.lastActive ? "primary" : "secondary"} />
+                        <Text size="sm" weight="bold">{srv.name}</Text>
+                      </HStack>
+                      <Token size="sm" label={`Node ${srv.id}`} />
+                    </HStack>
+                    <VStack gap={1}>
+                      <Stat label="Connections:" value={srv.activeConnections} />
+                      <Stat label="Total Requests:" value={srv.totalRequests} />
+                      <Stat label="Health Check:" value={`${srv.health}%`} />
+                    </VStack>
+                  </VStack>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
+            </Grid>
+          </VStack>
+        </Grid>
 
         {/* Request Logs */}
-        <div className="border border-border rounded-xl p-4 bg-background/30">
-          <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">Gateway Routing Log (Recent 5)</h4>
-          <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+        <Card padding={4} variant="muted">
+          <VStack gap={3}>
+            <Text type="label" weight="semibold" color="secondary">Gateway Routing Log (Recent 5)</Text>
             {requestLog.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic text-center py-4">No active requests. Send a request to start logs.</p>
+              <EmptyState isCompact title="No active requests" description="Send a request to start logs." />
             ) : (
-              requestLog.map((log) => (
-                <div key={log.id} className="flex justify-between items-center text-xs border-b border-border/40 pb-1.5 last:border-b-0">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <ChevronRight className="w-3.5 h-3.5 text-foreground" />
-                    <span>Route request using</span>
-                    <Badge variant="secondary" className="text-[10px] py-0 px-1 font-mono">{log.algo}</Badge>
-                  </div>
-                  <div className="flex gap-3 text-right">
-                    <span className="font-semibold font-mono">{log.server}</span>
-                    <span className="text-[10px] text-muted-foreground/60">{log.time}</span>
-                  </div>
-                </div>
-              ))
+              <List hasDividers density="compact">
+                {requestLog.map((log) => (
+                  <Item
+                    key={log.id}
+                    layout="inline"
+                    startContent={<Icon icon={ChevronRight} size="sm" />}
+                    label={
+                      <HStack gap={1.5} vAlign="center" wrap="wrap">
+                        <Text size="xsm" color="secondary">Route request using</Text>
+                        <Token size="sm" label={log.algo} />
+                      </HStack>
+                    }
+                    endContent={
+                      <HStack gap={3} vAlign="center">
+                        <Text type="code" size="xsm" weight="semibold">{log.server}</Text>
+                        <Text size="2xs" color="secondary">{log.time}</Text>
+                      </HStack>
+                    }
+                  />
+                ))}
+              </List>
             )}
-          </div>
-        </div>
-      </CardContent>
+          </VStack>
+        </Card>
+      </VStack>
     </Card>
   );
 }

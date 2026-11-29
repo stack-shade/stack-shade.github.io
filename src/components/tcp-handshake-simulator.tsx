@@ -2,9 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import { Play, RotateCcw, StepForward, Monitor, Server, ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 interface HandshakeStep {
   label: string;
@@ -75,145 +81,140 @@ export function TcpHandshakeSimulator() {
   const established = step === STEPS.length - 1;
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <ArrowRight className="w-5 h-5 text-foreground" />
-          Animated TCP Three-Way Handshake
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm">
-          Watch the SYN → SYN-ACK → ACK exchange that opens every reliable TCP connection before a single byte of HTTP data flows.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={6}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={ArrowRight} size="md" />
+            <Heading level={3}>Animated TCP Three-Way Handshake</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">
+            Watch the SYN → SYN-ACK → ACK exchange that opens every reliable TCP connection before a single byte of HTTP data flows.
+          </Text>
+        </VStack>
+
         {/* Sequence visual */}
-        <div className="border border-border rounded-xl p-5 bg-background/30">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-            {/* Client */}
-            <div
-              className={`border rounded-xl p-4 text-center transition-all duration-500 ${
-                current.direction === "c2s" || established
-                  ? "border-foreground bg-muted/20 scale-[1.02]"
-                  : "border-border bg-background/20"
-              }`}
-            >
-              <Monitor className="w-6 h-6 mx-auto mb-2 text-foreground" />
-              <div className="font-bold text-sm text-foreground">Client</div>
-              <div className="font-mono text-[10px] text-muted-foreground">192.168.1.20:51514</div>
-              {established && (
-                <Badge className="mt-2 font-mono text-[9px]">ESTABLISHED</Badge>
-              )}
-            </div>
-
-            {/* Arrow lane */}
-            <div className="w-28 sm:w-44 flex flex-col items-center gap-2">
-              {current.direction === "c2s" && (
-                <div key={step} className="flex items-center gap-1 text-foreground">
-                  <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              )}
-              {current.direction === "s2c" && (
-                <div key={step} className="flex items-center gap-1 text-foreground">
-                  <ArrowLeft className="w-4 h-4" />
-                  <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
-                </div>
-              )}
-              {current.direction === "both" && (
-                <div key={step} className="flex flex-col gap-1.5 text-foreground">
-                  <div className="flex items-center gap-1">
-                    <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
-                    <ArrowRight className="w-4 h-4" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <ArrowLeft className="w-4 h-4" />
-                    <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
-                  </div>
-                </div>
-              )}
-              {current.direction === "none" && (
-                <span className="h-0.5 w-16 sm:w-28 bg-border border border-dashed border-border" />
-              )}
-              <Badge
-                variant={current.direction === "none" ? "outline" : "default"}
-                className="font-mono text-[10px] whitespace-nowrap"
-              >
-                {current.flag}
-              </Badge>
-              <span className="font-mono text-[9px] text-muted-foreground whitespace-nowrap">
-                {current.detail}
-              </span>
-            </div>
-
-            {/* Server */}
-            <div
-              className={`border rounded-xl p-4 text-center transition-all duration-500 ${
-                current.direction === "s2c" || established
-                  ? "border-foreground bg-muted/20 scale-[1.02]"
-                  : "border-border bg-background/20"
-              }`}
-            >
-              <Server className="w-6 h-6 mx-auto mb-2 text-foreground" />
-              <div className="font-bold text-sm text-foreground">Server</div>
-              <div className="font-mono text-[10px] text-muted-foreground">142.250.x.x:443</div>
-              {established && (
-                <Badge className="mt-2 font-mono text-[9px]">ESTABLISHED</Badge>
-              )}
-            </div>
-          </div>
-
-          {/* Progress rail */}
-          <div className="flex items-center gap-1.5 mt-5">
-            {STEPS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => { setStep(i); setPlaying(false); }}
-                aria-label={`Go to step ${i + 1}`}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
-                  i <= step ? "bg-foreground" : "bg-border"
+        <Card padding={5} variant="muted">
+          <VStack gap={4}>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+              {/* Client */}
+              <div
+                className={`border rounded-xl p-4 text-center transition-all duration-500 ${
+                  current.direction === "c2s" || established
+                    ? "border-foreground bg-card scale-[1.02]"
+                    : "border-border bg-background/20"
                 }`}
-              />
-            ))}
-          </div>
+              >
+                <VStack gap={1} hAlign="center">
+                  <Icon icon={Monitor} size="lg" />
+                  <Text size="sm" weight="bold">Client</Text>
+                  <Text type="code" size="2xs" color="secondary">192.168.1.20:51514</Text>
+                  {established && <Badge variant="success" label="ESTABLISHED" />}
+                </VStack>
+              </div>
 
-          {/* Step narration */}
-          <div className="border-t border-border/60 mt-4 pt-4 flex items-start gap-2.5">
-            {established && <CheckCircle2 className="w-4 h-4 mt-0.5 text-foreground shrink-0" />}
-            <div>
-              <h4 className="font-bold text-foreground text-sm mb-1">{current.label}</h4>
-              <p className="text-xs text-muted-foreground leading-relaxed">{current.desc}</p>
+              {/* Arrow lane */}
+              <div className="w-28 sm:w-44 flex flex-col items-center gap-2">
+                {current.direction === "c2s" && (
+                  <div key={step} className="flex items-center gap-1 text-foreground">
+                    <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
+                    <Icon icon={ArrowRight} size="sm" />
+                  </div>
+                )}
+                {current.direction === "s2c" && (
+                  <div key={step} className="flex items-center gap-1 text-foreground">
+                    <Icon icon={ArrowLeft} size="sm" />
+                    <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
+                  </div>
+                )}
+                {current.direction === "both" && (
+                  <div key={step} className="flex flex-col gap-1.5 text-foreground">
+                    <div className="flex items-center gap-1">
+                      <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
+                      <Icon icon={ArrowRight} size="sm" />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Icon icon={ArrowLeft} size="sm" />
+                      <span className="h-0.5 w-10 sm:w-20 bg-foreground animate-pulse" />
+                    </div>
+                  </div>
+                )}
+                {current.direction === "none" && (
+                  <span className="h-0.5 w-16 sm:w-28 border-t border-dashed border-border" />
+                )}
+                <Token size="sm" color={current.direction === "none" ? "default" : "blue"} label={current.flag} />
+                <Text type="code" size="2xs" color="secondary" textWrap="nowrap">
+                  {current.detail}
+                </Text>
+              </div>
+
+              {/* Server */}
+              <div
+                className={`border rounded-xl p-4 text-center transition-all duration-500 ${
+                  current.direction === "s2c" || established
+                    ? "border-foreground bg-card scale-[1.02]"
+                    : "border-border bg-background/20"
+                }`}
+              >
+                <VStack gap={1} hAlign="center">
+                  <Icon icon={Server} size="lg" />
+                  <Text size="sm" weight="bold">Server</Text>
+                  <Text type="code" size="2xs" color="secondary">142.250.x.x:443</Text>
+                  {established && <Badge variant="success" label="ESTABLISHED" />}
+                </VStack>
+              </div>
             </div>
-          </div>
-        </div>
+
+            {/* Progress rail */}
+            <div className="flex items-center gap-1.5">
+              {STEPS.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => { setStep(i); setPlaying(false); }}
+                  aria-label={`Go to step ${i + 1}`}
+                  className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
+                    i <= step ? "bg-foreground" : "bg-border"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <Divider />
+
+            {/* Step narration */}
+            <HStack gap={2} vAlign="start">
+              {established && <Icon icon={CheckCircle2} size="sm" color="success" />}
+              <VStack gap={1}>
+                <Heading level={4}>{current.label}</Heading>
+                <Text type="supporting" color="secondary">{current.desc}</Text>
+              </VStack>
+            </HStack>
+          </VStack>
+        </Card>
 
         {/* Controls */}
-        <div className="flex flex-col sm:flex-row gap-2">
+        <HStack gap={2} wrap="wrap">
           <Button
+            label={playing ? "Playing…" : isLast ? "Replay" : "Play Handshake"}
+            icon={<Icon icon={Play} size="sm" />}
             onClick={() => { if (isLast) setStep(0); setPlaying(!playing); }}
-            variant="secondary"
-            className="flex-1 cursor-pointer font-semibold"
-          >
-            <Play className="w-4 h-4 mr-1.5 fill-current" />
-            {playing ? "Playing…" : isLast ? "Replay" : "Play Handshake"}
-          </Button>
+          />
           <Button
+            label="Next Step"
+            variant="primary"
+            icon={<Icon icon={StepForward} size="sm" />}
             onClick={() => setStep((s) => Math.min(s + 1, STEPS.length - 1))}
-            disabled={isLast}
-            className="flex-1 cursor-pointer font-semibold"
-          >
-            <StepForward className="w-4 h-4 mr-1.5" />
-            Next Step
-          </Button>
+            isDisabled={isLast}
+          />
           <Button
+            label="Reset"
             variant="ghost"
+            icon={<Icon icon={RotateCcw} size="sm" />}
             onClick={() => { setStep(0); setPlaying(false); }}
-            className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 mr-1" />
-            Reset
-          </Button>
-        </div>
-      </CardContent>
+          />
+        </HStack>
+      </VStack>
     </Card>
   );
 }

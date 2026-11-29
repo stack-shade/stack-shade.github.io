@@ -2,8 +2,12 @@
 
 import React, { useState } from "react";
 import { GitCompareArrows, MousePointerClick } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 
 const OSI_LAYERS = [
   { n: 7, name: "Application" },
@@ -62,44 +66,45 @@ export function OSIvsTCPIP() {
   })();
 
   return (
-    <Card className="bg-card/40 border border-border w-full my-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl font-bold">
-          <GitCompareArrows className="w-5 h-5 text-foreground" />
-          OSI vs TCP/IP — Interactive Mapping
-        </CardTitle>
-        <CardDescription className="text-muted-foreground text-sm flex items-center gap-1.5">
-          <MousePointerClick className="w-4 h-4" />
-          Click any layer on either model to see where it lives in the other.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <Card padding={5} className="w-full my-8">
+      <VStack gap={5}>
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={GitCompareArrows} size="md" />
+            <Heading level={3}>OSI vs TCP/IP — Interactive Mapping</Heading>
+          </HStack>
+          <HStack gap={1.5} vAlign="center">
+            <Icon icon={MousePointerClick} size="sm" color="secondary" />
+            <Text type="supporting" color="secondary">Click any layer on either model to see where it lives in the other.</Text>
+          </HStack>
+        </VStack>
+
         <div className="grid grid-cols-[1fr_auto_1fr] gap-3 sm:gap-6 items-start">
           {/* OSI column */}
-          <div className="space-y-1.5">
-            <div className="text-center mb-3">
-              <Badge variant="outline" className="font-mono text-[10px]">OSI · 7 Layers · Theory</Badge>
-            </div>
+          <VStack gap={1.5}>
+            <HStack hAlign="center" className="mb-2">
+              <Token size="sm" label="OSI · 7 Layers · Theory" />
+            </HStack>
             {OSI_LAYERS.map((l) => (
               <button
                 key={l.n}
+                type="button"
                 onClick={() => handleOsiClick(l.n)}
+                aria-pressed={activeOsiLayers.includes(l.n)}
                 className={`w-full border rounded-lg px-3 py-2.5 text-left transition-all duration-300 cursor-pointer flex items-center justify-between ${
                   activeOsiLayers.includes(l.n)
                     ? "bg-foreground text-background border-foreground scale-[1.02]"
                     : "bg-background/40 border-border hover:border-foreground/40"
                 }`}
               >
-                <span className="font-bold text-xs sm:text-sm">{l.name}</span>
-                <span className={`font-mono text-[9px] ${activeOsiLayers.includes(l.n) ? "opacity-70" : "text-muted-foreground"}`}>
-                  L{l.n}
-                </span>
+                <Text size="sm" weight="bold" color="inherit">{l.name}</Text>
+                <Text type="code" size="2xs" color={activeOsiLayers.includes(l.n) ? "inherit" : "secondary"}>L{l.n}</Text>
               </button>
             ))}
-          </div>
+          </VStack>
 
           {/* Middle arrows */}
-          <div className="flex flex-col justify-around self-stretch py-8 text-muted-foreground">
+          <div className="flex flex-col justify-around self-stretch py-8 text-muted-foreground" aria-hidden="true">
             {TCPIP_LAYERS.map((t) => (
               <div key={t.name} className="flex items-center gap-0.5">
                 <span className={`h-px w-3 sm:w-6 ${activeTcpip === t.name ? "bg-foreground" : "bg-border"}`} />
@@ -110,14 +115,16 @@ export function OSIvsTCPIP() {
           </div>
 
           {/* TCP/IP column */}
-          <div className="flex flex-col gap-1.5">
-            <div className="text-center mb-3">
-              <Badge variant="outline" className="font-mono text-[10px]">TCP/IP · 4 Layers · Practice</Badge>
-            </div>
+          <VStack gap={1.5}>
+            <HStack hAlign="center" className="mb-2">
+              <Token size="sm" label="TCP/IP · 4 Layers · Practice" />
+            </HStack>
             {TCPIP_LAYERS.map((t) => (
               <button
                 key={t.name}
+                type="button"
                 onClick={() => handleTcpipClick(t.name)}
+                aria-pressed={activeTcpip === t.name}
                 style={{ minHeight: `${t.maps.length * 46}px` }}
                 className={`w-full border rounded-lg px-3 py-2.5 transition-all duration-300 cursor-pointer flex flex-col items-center justify-center ${
                   activeTcpip === t.name
@@ -125,19 +132,17 @@ export function OSIvsTCPIP() {
                     : "bg-background/40 border-border hover:border-foreground/40"
                 }`}
               >
-                <span className="font-bold text-xs sm:text-sm">{t.name}</span>
-                <span className={`font-mono text-[9px] mt-0.5 ${activeTcpip === t.name ? "opacity-70" : "text-muted-foreground"}`}>
-                  {t.protocols}
-                </span>
+                <Text size="sm" weight="bold" color="inherit">{t.name}</Text>
+                <Text type="code" size="2xs" color={activeTcpip === t.name ? "inherit" : "secondary"}>{t.protocols}</Text>
               </button>
             ))}
-          </div>
+          </VStack>
         </div>
 
-        <div className="border border-border/70 rounded-lg p-3.5 bg-muted/10">
-          <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
-        </div>
-      </CardContent>
+        <Card padding={3} variant="muted">
+          <Text type="supporting" color="secondary">{description}</Text>
+        </Card>
+      </VStack>
     </Card>
   );
 }

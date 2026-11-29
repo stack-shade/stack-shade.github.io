@@ -10,7 +10,7 @@ function escapeXml(value: string) {
 export function GET() {
   const curated = sortedArticles().map((article) => ({
     title: article.title,
-    url: article.url,
+    url: articleUrl(article.slug),
     description: article.description,
     date: article.date,
     category: article.category,
@@ -36,8 +36,8 @@ export function GET() {
   const items = articles.map((article) => [
     "<item>",
     "  <title>" + escapeXml(article.title) + "</title>",
-    "  <link>" + articleUrl(article.slug) + "</link>",
-    "  <guid isPermaLink=\"true\">" + articleUrl(article.slug) + "</guid>",
+    "  <link>" + article.url + "</link>",
+    "  <guid isPermaLink=\"true\">" + article.url + "</guid>",
     "  <description>" + escapeXml(article.description) + "</description>",
     "  <pubDate>" + new Date(article.date + "T00:00:00.000Z").toUTCString() + "</pubDate>",
     "  <category>" + escapeXml(article.category) + "</category>",
