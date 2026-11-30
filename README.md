@@ -66,7 +66,7 @@ bun run doctor       # Astryx checks against the build
 1. Add its metadata to `ARTICLES` in `src/lib/articles.ts`.
 2. Create `src/app/(blog)/blog/<slug>/page.tsx` that renders `<ArticleShell article={getArticle("<slug>")!}>`.
 3. Write the body as plain semantic JSX (`<h2 id>`, `<p>`, `<ul>`). Use Astryx `CodeBlock`, `Banner`, `Table` and `Collapsible` for code, callouts, tables and FAQs.
-4. Add a banner image to `public/blog/`.
+4. Add a banner: add an entry to `scripts/generate-banners.py`, then run `python3 scripts/generate-banners.py public/blog`.
 
 ## Deployment
 

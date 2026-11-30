@@ -77,8 +77,8 @@ const STAGES: JourneyStage[] = [
     title: "Establish trust + encryption",
     question: "HOW TRUST?",
     summary: "HTTPS negotiates cryptographic parameters and proves the server identity with certificates.",
-    detail: "A simplified TLS 1.3 story is ClientHello, ServerHello, certificate/authentication, key schedule and Finished. After the handshake, application data is encrypted.",
-    wire: "ClientHello ↔ ServerHello / Certificate ↔ Finished",
+    detail: "In TLS 1.3 the client sends ClientHello with a key share; the server answers with ServerHello, its Certificate, CertificateVerify and Finished; the client replies with Finished. After the handshake, application data is encrypted.",
+    wire: "ClientHello → ServerHello…Finished → Finished",
     tool: "curl -v https://example.com",
   },
   {
@@ -235,16 +235,14 @@ function StageSvg({ stage }: { stage: string }) {
         <text x="530" y="68" fill="currentColor" fontSize="11" fontWeight="700">SERVER</text>
         <path d="M190 104H570" stroke="currentColor" strokeOpacity=".55" strokeWidth="2" />
         <polygon points="570,104 558,98 558,110" fill="currentColor" opacity=".7" />
-        <text x="280" y="97" fill="currentColor" fontSize="10">ClientHello</text>
+        <text x="262" y="97" fill="currentColor" fontSize="10">ClientHello + key share</text>
         <path d="M570 146H190" stroke="currentColor" strokeOpacity=".55" strokeWidth="2" />
         <polygon points="190,146 202,140 202,152" fill="currentColor" opacity=".7" />
-        <text x="304" y="140" fill="currentColor" fontSize="10">ServerHello + Certificate</text>
+        <text x="222" y="140" fill="currentColor" fontSize="10">ServerHello · Certificate · CertificateVerify · Finished</text>
         <path d="M190 188H570" stroke="currentColor" strokeOpacity=".55" strokeWidth="2" />
         <polygon points="570,188 558,182 558,194" fill="currentColor" opacity=".7" />
-        <text x="312" y="181" fill="currentColor" fontSize="10">handshake / key schedule</text>
-        <path d="M570 230H190" stroke="currentColor" strokeOpacity=".55" strokeWidth="2" />
-        <polygon points="190,230 202,224 202,236" fill="currentColor" opacity=".7" />
-        <text x="347" y="223" fill="currentColor" fontSize="10">Finished</text>
+        <text x="346" y="181" fill="currentColor" fontSize="10">Finished</text>
+        <text x="262" y="226" fill="currentColor" opacity=".55" fontSize="10">1 round trip, then encrypted HTTP</text>
         <rect x="246" y="248" width="270" height="26" rx="13" fill="currentColor" opacity=".055" />
         <text x="274" y="266" fill="currentColor" opacity=".45" fontSize="9">application data can now use negotiated keys</text>
       </svg>
@@ -360,13 +358,13 @@ export function ProtocolComparison() {
       title: "HTTP/1.1",
       eyebrow: "TEXT + TCP",
       detail: "Persistent TCP connections reduce repeated setup, but the protocol still revolves around ordered HTTP/1.1 message exchange.",
-      transport: "HTTP/1.1 → TCP → TLS",
+      transport: "HTTP/1.1 → TLS → TCP → IP",
     },
     {
       title: "HTTP/2",
       eyebrow: "MULTIPLEXED + TCP",
       detail: "Multiple streams can share one connection, using binary framing and header compression while retaining TCP as the transport.",
-      transport: "HTTP/2 → TCP → TLS",
+      transport: "HTTP/2 → TLS → TCP → IP",
     },
     {
       title: "HTTP/3",

@@ -91,14 +91,14 @@ export default function WhatHappensWhenYouTypeUrlPage() {
 
       <Text as="p" display="block">
         This guide follows one request from the address bar to the first useful pixels.
-        The goal is not memorising seven boxes; it is building a mental model that lets
-        you explain web performance, debug outages, reason about networking, and answer
-        the classic interview question without hand-waving.
+        The goal is a mental model you can use: to explain web performance, debug
+        outages, reason about networking, and answer the classic interview question
+        without hand-waving.
       </Text>
 
       <URLJourneyLab />
 
-      <Heading level={2}>1. Start with the URL — it is a structured instruction</Heading>
+      <Heading level={2} id="parse-the-url">1. The URL is a structured instruction</Heading>
       <Text as="p" display="block">
         A URL tells the browser much more than “which website”. Consider{" "}
         <Code>https://www.example.com:443/products?id=42#reviews</Code>. The scheme is{" "}
@@ -124,12 +124,20 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         description="URL = protocol + destination + resource + optional inputs + optional viewport hint."
       />
 
-      <Heading level={2}>2. Before DNS, the browser can sometimes avoid the network entirely</Heading>
+      <Heading level={2} id="local-checks">2. Before DNS, the browser checks what it already knows</Heading>
       <Text as="p" display="block">
-        A “fast” page load often starts with work that is invisible because it is
-        already cached. The browser can reuse previously learned information and the
-        operating system can keep DNS answers or connection-related state around.
-        Some environments also use a local hosts file, proxy, or enterprise resolver.
+        First the browser decides whether you typed a URL or a search query. If it is a
+        URL without a scheme, the browser picks one. If the site is on the HSTS list
+        (preloaded, or remembered from an earlier <Code>Strict-Transport-Security</Code>{" "}
+        header), the browser upgrades <Code>http://</Code> to <Code>https://</Code> itself,
+        without sending an insecure request first.
+      </Text>
+      <Text as="p" display="block">
+        A fast page load often starts with work you never see because it is already
+        cached. The browser may have the response in its HTTP cache, a DNS answer in
+        its own cache, or an open connection to the same origin that it can reuse. The
+        operating system keeps a DNS cache too, and checks the hosts file. Some
+        networks add a proxy or an enterprise resolver.
       </Text>
 
       <Grid columns={{ minWidth: 220, max: 2 }} gap={3}>
@@ -159,7 +167,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         </Card>
       </Grid>
 
-      <Heading level={2}>3. DNS answers the first big question: “Where?”</Heading>
+      <Heading level={2} id="dns-lookup">3. DNS answers the first question: where?</Heading>
       <Text as="p" display="block">
         Routers forward packets toward IP addresses, while humans use names. DNS is
         the distributed naming system that bridges those two worlds. A recursive
@@ -186,13 +194,20 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         <Link href="/blog/dns-resolution-explained">Go deeper with the DNS guide.</Link>
       </Text>
 
-      <Heading level={2}>4. The operating system turns an IP address into a path</Heading>
+      <Heading level={2} id="routing">4. The operating system turns an IP address into a path</Heading>
       <Text as="p" display="block">
-        Once the destination address is known, your machine still has to reach it.
-        On a local network that can involve ARP for IPv4 or IPv6 neighbour discovery.
+        Once the destination address is known, the operating system checks its routing
+        table. A public address is not on the local network, so the packet goes to the
+        default gateway, usually your home or office router. To put the packet in a
+        frame, the OS needs the router&apos;s MAC address, which it learns with ARP
+        (IPv4) or Neighbor Discovery (IPv6). It looks up the router&apos;s MAC, not the
+        server&apos;s.
+      </Text>
+      <Text as="p" display="block">
         A switch moves frames inside the local network, while routers forward packets
-        between networks. Across the Internet, traffic can pass through multiple
-        networks and autonomous systems before reaching an edge location or origin.
+        between networks. Your router usually rewrites the private source address with
+        NAT. Across the Internet, traffic can pass through several networks and
+        autonomous systems before reaching an edge location or origin.
       </Text>
 
       <StepChain
@@ -211,12 +226,13 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         Internet as a single magic pipe.
       </Text>
 
-      <Heading level={2}>5. Transport asks: “How do we talk reliably?”</Heading>
+      <Heading level={2} id="transport">5. Transport: how do we talk reliably?</Heading>
       <Text as="p" display="block">
         A common HTTPS path uses TCP. The familiar three-way handshake is{" "}
         <Code>SYN → SYN-ACK → ACK</Code>. It establishes state on both ends before
-        application data flows. Modern HTTP/3 changes this by using QUIC over UDP,
-        integrating transport setup with TLS and using independently managed streams.
+        application data flows, and costs one round trip. HTTP/3 replaces this with
+        QUIC over UDP, which combines transport setup and the TLS handshake into a
+        single round trip and carries independent streams.
       </Text>
 
       <InfoGrid
@@ -227,36 +243,39 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         ]}
       />
 
-      <Heading level={2}>6. TLS asks: “Can we trust this endpoint, and can we encrypt the conversation?”</Heading>
+      <Heading level={2} id="tls">6. TLS: can we trust this endpoint and encrypt the conversation?</Heading>
       <Text as="p" display="block">
-        HTTPS layers TLS on top of the connection. During a simplified TLS 1.3
-        handshake, the client and server negotiate cryptographic parameters, the server
-        proves control of the domain with a certificate chain, and both sides establish
-        keys used for encrypted application traffic.
+        HTTPS layers TLS on top of the connection. In a TLS 1.3 handshake the client
+        and server agree on a cipher suite and a shared key, the server sends a
+        certificate chain for the hostname, and it signs the handshake with the
+        certificate&apos;s private key to prove it owns that certificate. The browser
+        checks the chain against its trusted roots and the hostname. A full TLS 1.3
+        handshake takes one round trip; TLS 1.2 took two.
       </Text>
 
       <InfoGrid
         minWidth={130}
         max={5}
         items={[
-          ["ClientHello", "supported versions + crypto choices"],
-          ["ServerHello", "selection + handshake parameters"],
-          ["Certificate", "identity chain for the server"],
-          ["Key schedule", "derive traffic keys"],
-          ["Finished", "confirm the handshake"],
+          ["ClientHello", "versions, cipher suites, key share, server name (SNI)"],
+          ["ServerHello", "chosen cipher suite + server key share"],
+          ["Certificate", "certificate chain for the hostname"],
+          ["CertificateVerify", "signature proving the server holds the private key"],
+          ["Finished", "each side confirms the handshake was not tampered with"],
         ].map(([title, body], index) => ({ eyebrow: "0" + (index + 1), title, body }))}
       />
 
       <Banner
         status="warning"
         title="Important nuance"
-        description="Encryption protects application contents, but it does not mean every piece of network metadata disappears. Connection endpoints and other protocol information can still matter for operations and privacy analysis."
+        description="TLS hides the path, headers and body, but not everything. IP addresses are visible, and the hostname is usually visible in the SNI field of the ClientHello unless Encrypted Client Hello (ECH) is in use."
       />
 
-      <Heading level={2}>7. HTTP finally says what the browser wants</Heading>
+      <Heading level={2} id="http-request">7. HTTP says what the browser wants</Heading>
       <Text as="p" display="block">
-        After the connection is ready, the browser sends an HTTP request. In a
-        human-readable HTTP/1.1 example, that looks conceptually like this:
+        Once the connection is ready, the browser sends an HTTP request. Written out as
+        HTTP/1.1 text, it looks like this. The fragment (<Code>#reviews</Code>) is never
+        sent; it stays in the browser.
       </Text>
 
       <CodeBlock
@@ -274,7 +293,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
       <Banner
         status="info"
         title="The useful question"
-        description="Don’t ask only “Did the request reach the server?” Ask “Which layer answered it?”"
+        description="Don’t stop at “Did the request reach the server?” Ask “Which layer answered it?”"
         collapsible={false}
       >
         <HStack gap={2} wrap="wrap">
@@ -284,7 +303,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         </HStack>
       </Banner>
 
-      <Heading level={2}>8. The server path is usually a chain, not one machine</Heading>
+      <Heading level={2} id="server-path">8. The server side is a chain, not one machine</Heading>
       <Text as="p" display="block">
         A production request can pass through a CDN, reverse proxy, load balancer, API
         gateway, application service, cache, and database. A cache hit may end the
@@ -303,7 +322,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         ]}
       />
 
-      <Heading level={2}>9. One document request becomes many resource requests</Heading>
+      <Heading level={2} id="request-waterfall">9. One document request becomes many resource requests</Heading>
       <Text as="p" display="block">
         The initial HTML is often just the beginning. Parsing it can reveal stylesheets,
         JavaScript modules, images, fonts, manifests, analytics, API calls, and other
@@ -336,7 +355,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         execute, layout, paint, and compose a second wave of resources.
       </Text>
 
-      <Heading level={2}>10. The browser turns bytes into a visual scene</Heading>
+      <Heading level={2} id="rendering">10. The browser turns bytes into pixels</Heading>
       <Text as="p" display="block">
         HTML is parsed into a DOM. CSS is parsed into a CSSOM. The browser combines
         relevant information into a renderable representation, calculates layout,
@@ -362,7 +381,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         decoding.
       </Text>
 
-      <Heading level={2}>11. JavaScript creates a second wave of work</Heading>
+      <Heading level={2} id="javascript">11. JavaScript creates a second wave of work</Heading>
       <Text as="p" display="block">
         The browser can execute JavaScript after initial HTML arrives. Scripts may
         attach event handlers, update the DOM, request JSON from an API, hydrate
@@ -383,9 +402,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         preferences, experiments, and login state.
       </Text>
 
-      <ProtocolComparison />
-
-      <Heading level={2}>12. HTTP/1.1 vs HTTP/2 vs HTTP/3 changes the shape of the journey</Heading>
+      <Heading level={2} id="http-versions">12. HTTP/1.1, HTTP/2 and HTTP/3 change the shape of the journey</Heading>
       <Text as="p" display="block">
         The application intent can be identical while the transport machinery differs.
         HTTP/1.1 commonly uses persistent TCP connections. HTTP/2 multiplexes multiple
@@ -399,7 +416,9 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         structure determine the real result.
       </Text>
 
-      <Heading level={2}>13. Caching is how systems delete work from the path</Heading>
+      <ProtocolComparison />
+
+      <Heading level={2} id="caching">13. Caching removes work from the path</Heading>
       <Text as="p" display="block">
         Caching can happen at multiple layers: browser, DNS resolver, CDN, reverse
         proxy, application cache, database buffer or query cache, and more. A cache hit
@@ -424,7 +443,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         description="Instead of asking “How can I make this step faster?”, also ask “Can I make this step unnecessary on the next request?”"
       />
 
-      <Heading level={2}>14. The mobile path is the same idea with different radio links</Heading>
+      <Heading level={2} id="mobile-path">14. On mobile, the same path starts with a radio link</Heading>
       <Text as="p" display="block">
         On a phone, packets may travel from the browser over Wi-Fi to a local router
         or over a cellular radio to a carrier network. The downstream architecture is
@@ -439,7 +458,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
 
       <DebugPlaybook />
 
-      <Heading level={2}>15. Where did the milliseconds go?</Heading>
+      <Heading level={2} id="where-time-goes">15. Where did the milliseconds go?</Heading>
       <Text as="p" display="block">
         “Page load” is not one timer. A browser can spend time discovering the
         destination, establishing a connection, negotiating TLS, waiting for the first
@@ -455,12 +474,29 @@ export default function WhatHappensWhenYouTypeUrlPage() {
           title,
         }))}
       />
+      <Heading level={3}>Worked example: a cold load at 50 ms round-trip time</Heading>
+      <Text as="p" display="block">
+        Take a first visit over HTTP/2 to a server 50 ms away (one round trip), with
+        nothing cached and a server that needs 100 ms to build the page:
+      </Text>
+      <CodeBlock
+        hasLanguageLabel={false}
+        width="100%"
+        code={"DNS lookup (resolver cache miss)   ~50 ms   can be far more\nTCP handshake                       50 ms   1 RTT\nTLS 1.3 handshake                   50 ms   1 RTT\nRequest sent, first byte back       50 ms   1 RTT\nServer work                        100 ms\n-----------------------------------------------\nTime to first byte                ~300 ms"}
+      />
+      <Text as="p" display="block">
+        Two thirds of that is waiting on round trips, not server work. That is why
+        connection reuse, HTTP/3 (one round trip for transport and TLS together), CDNs
+        (shorter round trips), and DNS caching often help more than optimising the
+        application. On a repeat visit with a warm DNS cache and a reused connection,
+        the same request costs one round trip plus server work: about 150 ms.
+      </Text>
       <Text type="supporting" color="secondary" display="block">
         Real timings vary by cache state, protocol version, distance, congestion,
         server load, resource priority, device hardware, and page architecture.
       </Text>
 
-      <Heading level={2}>16. Common misconceptions to delete from your mental model</Heading>
+      <Heading level={2} id="common-misconceptions">16. Common misconceptions</Heading>
       <InfoGrid
         minWidth={260}
         max={1}
@@ -474,7 +510,9 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         ].map(([title, body]) => ({ title, body }))}
       />
 
-      <Heading level={2}>17. The 10-second interview answer</Heading>
+      <URLJourneyDeepDive />
+
+      <Heading level={2} id="interview-answer">The 10-second interview answer</Heading>
       <Blockquote>
         <Text as="p" display="block">
           “The browser parses the URL, checks local state and resolves the hostname
@@ -486,7 +524,7 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         </Text>
       </Blockquote>
 
-      <Heading level={2}>18. The durable mental model</Heading>
+      <Heading level={2} id="mental-model">The mental model to keep</Heading>
       <Text as="p" display="block">Memorise the questions, not the boxes:</Text>
       <InfoGrid
         minWidth={220}
@@ -514,8 +552,6 @@ export default function WhatHappensWhenYouTypeUrlPage() {
         <Link href="/blog/http1-http2-http3">HTTP/1.1 vs HTTP/2 vs HTTP/3 guide</Link>{" "}
         to go one layer deeper.
       </Text>
-
-      <URLJourneyDeepDive />
     </ArticleShell>
   );
 }

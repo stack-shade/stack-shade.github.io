@@ -116,7 +116,7 @@ export function ConsistentHashingSimulator() {
             <Heading level={3}>Interactive Consistent Hashing Ring</Heading>
           </HStack>
           <Text type="supporting" color="secondary">
-            Add/remove servers or add keys to see how keys are routed clockwise to the nearest server node. Notice how scaling only relocates adjacent keys.
+            Add/remove servers or add keys to see how keys are routed clockwise to the nearest server node. Adding or removing a node only moves the keys on the arc next to it.
           </Text>
         </VStack>
 

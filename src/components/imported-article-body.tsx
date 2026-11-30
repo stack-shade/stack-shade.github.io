@@ -1,5 +1,6 @@
-import type { ImportedBlog, ImportedBlock } from "@/lib/imported-blogs";
-import { articleUrl } from "@/lib/articles";
+import { Fragment, type ReactNode } from "react";
+import { IMPORTED_BLOGS, sectionId, type ImportedBlog, type ImportedBlock } from "@/lib/imported-blogs";
+import { ARTICLES, articleUrl } from "@/lib/articles";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
@@ -14,17 +15,30 @@ import { Text } from "@astryxdesign/core/Text"
 import { Token } from "@astryxdesign/core/Token";
 import { List, ListItem } from "@astryxdesign/core/List";
 
-function inline(text: string) {
-  const parts = text.split(/(\[\[[^\]]+\]\]|\*\*[^*]+\*\*)/g);
+function inline(text: string): ReactNode[] {
+  const parts = text.split(/(\[\[.+?\]\](?!\])|\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("[[") && part.endsWith("]]")) {
       return <Code key={i}>{part.slice(2, -2)}</Code>;
     }
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <Text key={i} weight="semibold">{part.slice(2, -2)}</Text>;
+      return <Text key={i} weight="semibold">{inline(part.slice(2, -2))}</Text>;
     }
-    return <span key={i}>{part}</span>;
+    return <Fragment key={i}>{part}</Fragment>;
   });
+}
+
+/** Strip inline markup for structured data. */
+function plain(text: string) {
+  return text.replace(/\[\[|\]\]|\*\*/g, "");
+}
+
+function titleFor(slug: string) {
+  return (
+    IMPORTED_BLOGS.find((blog) => blog.slug === slug)?.title ??
+    ARTICLES.find((article) => article.slug === slug)?.title ??
+    slug.replace(/-/g, " ")
+  );
 }
 
 function Block({ block }: { block: ImportedBlock }) {
@@ -33,6 +47,9 @@ function Block({ block }: { block: ImportedBlock }) {
   }
   if (block.type === "bullets") {
     return <List listStyle="disc">{(block.items ?? []).map((item) => <ListItem key={item} label={<>{inline(item)}</>} />)}</List>;
+  }
+  if (block.type === "steps") {
+    return <List listStyle="decimal">{(block.items ?? []).map((item) => <ListItem key={item} label={<>{inline(item)}</>} />)}</List>;
   }
   if (block.type === "code") {
     return <CodeBlock code={block.code ?? ""} language={block.language} title={block.title} width="100%" />;
@@ -62,7 +79,7 @@ export default function ImportedArticleBody({ blog }: { blog: ImportedBlog }) {
     mainEntity: blog.faqs.map((faq) => ({
       "@type": "Question",
       name: faq[0],
-      acceptedAnswer: { "@type": "Answer", text: faq[1] },
+      acceptedAnswer: { "@type": "Answer", text: plain(faq[1]) },
     })),
   };
   const breadcrumbJsonLd = {
@@ -89,9 +106,9 @@ export default function ImportedArticleBody({ blog }: { blog: ImportedBlog }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(citationJsonLd) }} />
 
-      <Text type="large" as="p" display="block">{blog.intro}</Text>
+      <Text type="large" as="p" display="block">{inline(blog.intro)}</Text>
 
-      <Banner status="info" title="The answer" description={blog.answer} />
+      <Banner status="info" title="The answer" description={inline(blog.answer)} />
 
       <Card padding={5}>
         <VStack gap={2}>
@@ -104,18 +121,18 @@ export default function ImportedArticleBody({ blog }: { blog: ImportedBlog }) {
 
       {blog.sections.map((section) => (
         <VStack key={section.heading} as="section" gap={5}>
-          <Heading level={2}>{section.heading}</Heading>
+          <Heading level={2} id={sectionId(section.heading)}>{section.heading}</Heading>
           <VStack gap={5}>{section.blocks.map((block, i) => <Block key={section.heading + i} block={block} />)}</VStack>
         </VStack>
       ))}
 
       <VStack as="section" gap={5}>
-        <Heading level={2}>Frequently asked questions</Heading>
+        <Heading level={2} id="faq">Frequently asked questions</Heading>
         <VStack gap={3}>
           {blog.faqs.map((faq) => (
             <Card key={faq[0]} padding={3}>
               <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">{faq[0]}</Text>}>
-                <Text as="p" display="block" color="secondary">{faq[1]}</Text>
+                <Text as="p" display="block" color="secondary">{inline(faq[1])}</Text>
               </Collapsible>
             </Card>
           ))}
@@ -126,10 +143,10 @@ export default function ImportedArticleBody({ blog }: { blog: ImportedBlog }) {
         <Heading level={2}>Keep building the mental model</Heading>
         <Grid columns={{ minWidth: 240 }} gap={3}>
           {blog.related.map((slug) => (
-            <ClickableCard key={slug} href={"/blog/" + slug} label={slug.replace(/-/g, " ")}>
+            <ClickableCard key={slug} href={"/blog/" + slug} label={titleFor(slug)}>
               <VStack gap={2}>
                 <Text type="label" weight="semibold" color="secondary">Related guide</Text>
-                <Text weight="semibold">{slug.replace(/-/g, " ")}</Text>
+                <Text weight="semibold">{titleFor(slug)}</Text>
               </VStack>
             </ClickableCard>
           ))}

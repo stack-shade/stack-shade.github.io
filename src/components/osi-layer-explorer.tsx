@@ -65,7 +65,7 @@ const LAYERS: LayerInfo[] = [
     pdu: "Segment",
     tagline: "Reliable end-to-end delivery",
     description:
-      "Breaks data into segments, numbers them, and reassembles them at the destination. Provides reliability, error recovery and flow control using port numbers.",
+      "Breaks data into segments, numbers them, and reassembles them at the destination. Uses port numbers to tell applications apart, and (with TCP) provides reliability, error recovery and flow control.",
     protocols: ["TCP", "UDP"],
     devices: ["Firewall", "L4 Load Balancer"],
     analogy: "A courier splitting a 5 GB movie into thousands of numbered parcels, then verifying every single one arrived.",

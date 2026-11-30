@@ -46,14 +46,14 @@ export function JevDecisionLab() {
   const [active, setActive] = useState<JevMode>("choice");
   const cards = {
     choice: { question: "Which team receives this ticket?", rows: [["Billing", "96%"], ["Technical", "1%"], ["Sales", "0%"], ["Account", "3%"]] },
-    score: { question: "How urgent is this request?", rows: [["1", ""], ["5", ""], ["8.4", "example"], ["10", ""]] },
-    noul: { question: "Should this be escalated?", rows: [["YES", "0.82"], ["NO", "0.18"]] },
+    score: { question: "How urgent is this request?", rows: [["Low", "4%"], ["Medium", "11%"], ["High", "72%"], ["Critical", "13%"]] },
+    noul: { question: "Should this be escalated?", rows: [["P(true)", "0.82"]] },
   } as const;
   const card = cards[active];
   return (
     <Card padding={5} variant="muted" className="not-prose my-8">
       <VStack gap={5}>
-        <SegmentedControl label="JEV question type" value={active} onChange={(v) => setActive(v as JevMode)}>
+        <SegmentedControl label="Jev question type" value={active} onChange={(v) => setActive(v as JevMode)}>
           <SegmentedControlItem value="choice" label="Choice" />
           <SegmentedControlItem value="score" label="Score" />
           <SegmentedControlItem value="noul" label="Noul" />
