@@ -38,7 +38,7 @@ export const PROJECTS: Project[] = [
   {
     name: "StackShade Courses",
     description:
-      "Structured beginner-to-advanced courses with lessons, slide decks, labs, case studies and checkpoints.",
+      "Free beginner-to-advanced courses on System Design, LLM apps, Linux and DevOps, databases and DSA, with animated lessons, slide decks, labs and checkpoints.",
     href: "https://stack-shade.github.io/courses/",
     repo: "https://github.com/stack-shade/courses",
     category: "Learning",
@@ -73,7 +73,12 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Journal", href: "/blog" },
       { label: "Explainers", href: "/explainers" },
-      { label: "Courses", href: "https://stack-shade.github.io/courses/" },
+      { label: "All courses", href: "https://stack-shade.github.io/courses/" },
+      { label: "System Design course", href: "https://stack-shade.github.io/courses/system-design/" },
+      { label: "Build LLM Apps course", href: "https://stack-shade.github.io/courses/llm-apps/" },
+      { label: "Linux and DevOps course", href: "https://stack-shade.github.io/courses/linux-devops/" },
+      { label: "Databases course", href: "https://stack-shade.github.io/courses/databases/" },
+      { label: "DSA course", href: "https://stack-shade.github.io/courses/dsa/" },
       { label: "AlgoForge", href: "https://stack-shade.github.io/algoforge/" },
     ],
   },
