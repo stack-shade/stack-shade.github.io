@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">Localhost Explained</title>
+  <desc id="desc">A browser, a loopback interface, and a local development server on one computer.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#0f172a" fill-opacity=".07"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1200" height="630" fill="#fbfaf7"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <circle cx="1190" cy="20" r="280" fill="#dbeafe" fill-opacity=".75"/>
+  <circle cx="1190" cy="20" r="190" fill="none" stroke="#2563eb" stroke-opacity=".15" stroke-width="2"/>
+  <rect width="1200" height="8" fill="#2563eb"/>
+  <rect x="72" y="76" width="292" height="34" rx="17" fill="#dbeafe"/>
+  <text x="91" y="99" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1.4" fill="#1e3a8a">NETWORKING FUNDAMENTALS</text>
+  <text x="72" y="214" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="-1.2" fill="#0f172a">What Does</text>
+  <text x="72" y="286" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="76" font-weight="850" letter-spacing="-2" fill="#2563eb">localhost</text>
+  <text x="72" y="360" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="-1.2" fill="#0f172a">Actually Do?</text>
+  <text x="74" y="420" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="23" font-weight="500" fill="#475569">127.0.0.1 · ports · loopback · local servers</text>
+  <g transform="translate(72 534)">
+    <rect width="40" height="40" rx="10" fill="#0f172a"/>
+    <path d="M10 25l10 5 10-5M10 20l10 5 10-5M20 10l10 5-10 5-10-5z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <text x="54" y="27" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">StackShade</text>
+    <text x="196" y="27" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" fill="#475569">· learn deeply, build practically</text>
+  </g>
+  <rect x="675" y="122" width="450" height="366" rx="28" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="716" y="164" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="1.5" fill="#64748b">INSIDE YOUR COMPUTER</text>
+  <rect x="714" y="204" width="112" height="92" rx="15" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="770" y="247" text-anchor="middle" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="750" fill="#1e3a8a">Browser</text>
+  <text x="770" y="274" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13" fill="#1d4ed8">:3000</text>
+  <rect x="884" y="204" width="196" height="92" rx="15" fill="#eef2ff" stroke="#a5b4fc" stroke-width="2"/>
+  <text x="982" y="242" text-anchor="middle" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="750" fill="#312e81">Loopback</text>
+  <text x="982" y="270" text-anchor="middle" font-family="ui-monospace,monospace" font-size="14" fill="#4338ca">127.0.0.1</text>
+  <path d="M826 250H884" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M982 296V362H770V296" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="2s" repeatCount="indefinite" path="M826 250L884 250"/></circle>
+  <text x="900" y="412" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">No Internet trip needed.</text>
+  <text x="900" y="440" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#475569">Your own machine answers.</text>
+</svg>

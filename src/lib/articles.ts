@@ -16,10 +16,37 @@ export interface Article {
   bannerAlt: string;
   author: string;
   featured?: boolean;
+  sketchLabels?: string[];
   toc?: { id: string; label: string }[];
 }
 
 export const ARTICLES: Article[] = [
+  {
+    slug: "localhost-explained",
+    title: "Localhost Explained: What 127.0.0.1 Actually Does",
+    description: "A beginner-friendly visual guide to localhost, 127.0.0.1, IPv6 loopback, ports, 0.0.0.0, and testing a local server.",
+    category: "Networking Fundamentals",
+    tags: ["networking", "web", "localhost", "ports", "developer-tools", "debugging", "loopback"],
+    playlist: "Networks, Visually",
+    date: "2026-12-09",
+    displayDate: "December 9, 2026",
+    readTime: "8 min read",
+    banner: "/blog/localhost-explained-banner.svg",
+    bannerAlt: "A browser sending a request through the computer's loopback interface to a local development server",
+    author: "Shaswat Raj",
+    featured: true,
+    sketchLabels: ["Browser", "127.0.0.1", "Port 3000", "Dev server"],
+    toc: [
+      { id: "mental-model", label: "The mental model" },
+      { id: "localhost-address", label: "What localhost points to" },
+      { id: "ports", label: "Why the port matters" },
+      { id: "address-comparison", label: "127.0.0.1 vs 0.0.0.0 vs LAN IP" },
+      { id: "try-it", label: "Try it yourself" },
+      { id: "debugging", label: "Common errors" },
+      { id: "recap", label: "The recap" },
+    ],
+  },
+
   {
     slug: "http-status-codes-explained",
     title: "HTTP Status Codes Explained: Every 1xx, 2xx, 3xx, 4xx, and 5xx Response",

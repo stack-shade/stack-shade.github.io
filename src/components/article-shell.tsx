@@ -78,7 +78,7 @@ export function ArticleShell({ article, children }: ArticleShellProps) {
               <ExcalidrawSketch
                 title="Sketch the mental model"
                 subtitle="Rebuild the system from memory. The canvas is editable and opens fullscreen when you need more room."
-                labels={[article.category, ...(article.tags ?? []).slice(0, 2), "Apply"]}
+                labels={article.sketchLabels ?? [article.category, ...(article.tags ?? []).slice(0, 2), "Apply"]}
                 height={360}
               />
             </VStack>
